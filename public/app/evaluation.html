@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evaluation · NEXUS</title>
+<meta name="description" content="NEXUS digital continuity platform">
+<meta name="theme-color" content="#050505">
+<script src="/assets/js/theme-init.js"></script>
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/base.css">
+<link rel="stylesheet" href="/assets/css/app.css">
+<link rel="stylesheet" href="/assets/css/pages.css">
+</head>
+<body class="app" data-page="evaluation" data-roles="admin" data-title="Evaluation">
+<a class="skip" href="#view">Skip to content</a>
+<script src="/assets/js/shell-early.js"></script>
+<main id="view">
+<div class="page-head">
+  <div><h1>Evaluation</h1><p>How we check that NEXUS does what it claims. Each check runs on the server against a sample set of records and the live access rules. A full study adds real users and real documents.</p></div>
+  <div class="page-actions"><button class="btn primary" id="ev-run"><i data-i="play" data-s="17"></i>Run all checks</button></div>
+</div>
+<section class="card pad"><div class="card-head"><div><h3>Live checks</h3><p class="muted" style="font-size:13.5px;margin-top:2px">Computed fresh each time you run them</p></div><span class="badge ok">Measured here</span></div><div id="ev-live" class="ev-live"></div></section>
+<section class="card pad" style="margin-top:18px"><div class="card-head"><div><h3>What each metric means</h3><p class="muted" style="font-size:13.5px;margin-top:2px">The metrics from the project report, and what a full study would add</p></div></div><div class="tbl-wrap"><table class="tbl" id="ev-plan"></table></div></section>
+<section class="card pad" style="margin-top:18px"><div class="card-head"><div><h3>Where to try each requirement</h3><p class="muted" style="font-size:13.5px;margin-top:2px">Each one links to the page that shows it</p></div></div><div id="ev-where" class="ev-where"></div></section>
+</main>
+<script src="/assets/js/boot.js" data-boot="app" data-load="icons,core,api,engine,data,charts,graph,actions,shell,pages/evaluation"></script>
+</body>
+</html>

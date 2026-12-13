@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview · NEXUS</title>
+<meta name="description" content="NEXUS digital continuity platform">
+<meta name="theme-color" content="#050505">
+<script src="/assets/js/theme-init.js"></script>
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/base.css">
+<link rel="stylesheet" href="/assets/css/app.css">
+<link rel="stylesheet" href="/assets/css/pages.css">
+</head>
+<body class="app" data-page="admin" data-roles="admin" data-title="Overview">
+<a class="skip" href="#view">Skip to content</a>
+<script src="/assets/js/shell-early.js"></script>
+<main id="view">
+<div class="page-head">
+  <div><h1>Overview</h1><p>Accounts and system health. You cannot open anyone’s records.</p></div>
+</div>
+<div class="ad-sr" id="ad-stats" aria-label="At a glance">
+  <div><b class="disp tnum" data-k="accounts">–</b><span>accounts</span></div>
+  <div><b class="disp tnum" data-k="week">–</b><span>signed in this week</span></div>
+  <div><b class="disp tnum" data-k="open">–</b><span>emergencies open</span></div>
+  <div><b class="disp" data-k="ai">–</b><span>document sorting by AI</span></div>
+</div>
+<div class="ad-cols">
+  <section class="ad-l" aria-labelledby="ad-h-acc">
+    <h2 class="sx-h" id="ad-h-acc">Accounts</h2>
+    <div class="ad-tbl" id="ad-acc" role="table" aria-label="Accounts">
+      <div class="ad-r ad-th" role="row"><span role="columnheader">Person</span><span role="columnheader">Role</span><span role="columnheader">Last sign-in</span><span role="columnheader"></span></div>
+      <div id="ad-rows"><div class="skel" style="height:54px;margin-top:2px"></div><div class="skel" style="height:54px;margin-top:2px"></div><div class="skel" style="height:54px;margin-top:2px"></div></div>
+    </div>
+    <p class="sx-fine" id="ad-acc-note" hidden></p>
+  </section>
+  <section class="ad-rr" aria-labelledby="ad-h-sys">
+    <h2 class="sx-h" id="ad-h-sys">System health</h2>
+    <div id="ad-sys">
+      <div class="ad-s"><span>Database</span><span class="r">–</span></div>
+      <div class="ad-s"><span>Background jobs</span><span class="r">–</span></div>
+      <div class="ad-s"><span>Email</span><span class="r">–</span></div>
+      <div class="ad-s"><span>Live updates</span><span class="r">–</span></div>
+    </div>
+    <label class="ad-s ad-ai" for="outage"><span class="ad-aitx"><span>Document AI</span><small id="ad-aitx">Sorts new records. Falls back to built-in rules on errors.</small></span><span class="switch"><input type="checkbox" id="outage" role="switch" checked aria-label="Document AI"><i></i></span></label>
+  </section>
+</div>
+<details class="ad-more" id="ad-more">
+<summary><span>More detail</span><small>Usage, requests, activity, layers, connections and the email outbox</small></summary>
+<div class="ad-more-in">
+<div id="ad-banner"></div>
+<div class="kpis" id="ad-kpis"></div>
+<div class="ad-grid">
+  <section class="card pad"><div class="card-head"><div><h3>Requests by role</h3><p class="muted" style="font-size:13.5px;margin-top:2px" id="ad-chart-note">Last 24 hours, per hour</p></div><div class="legend" id="ad-legend"></div></div><div id="ad-chart" style="min-height:330px"></div></section>
+  <section class="card pad"><div class="card-head"><h3>Live activity</h3><span class="badge ok"><span class="dot live"></span>Live</span></div><div id="ad-feed" class="feed" aria-live="off"></div></section>
+</div>
+<div class="ad-grid b">
+  <section class="card pad"><div class="card-head"><h3>System layers</h3><span class="faint" id="ad-health" style="font-size:13px"></span></div><div id="ad-layers"></div></section>
+  <section class="card pad"><div class="card-head"><h3>What admins can and cannot do</h3></div><div id="ad-priv"></div></section>
+</div>
+<div class="ad-grid b">
+  <section class="card pad"><div class="card-head"><h3>Connections</h3><span class="faint" id="ad-mail" style="font-size:13px"></span></div><div id="ad-int"></div><div class="ad-counts" id="ad-counts"></div></section>
+  <section class="card pad"><div class="card-head"><h3>Email outbox</h3></div><p class="faint" id="ad-outbox-note" style="font-size:13px;margin:-6px 0 8px"></p><div id="ad-outbox" class="feed"></div></section>
+</div>
+</div>
+</details>
+</main>
+<script src="/assets/js/boot.js" data-boot="app" data-load="icons,core,api,engine,data,charts,graph,actions,shell,pages/admin"></script>
+</body>
+</html>

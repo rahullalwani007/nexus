@@ -1,0 +1,164 @@
+/* The Groq client, the privacy filter and the strict date check, tested in-process against a local Groq stand-in (tests/groq-standin.js).
+   Run:  node tests/ai.test.js
+   This proves how NEXUS handles the API (models, limits, retries, fallbacks, privacy). It cannot prove the quality of real Groq answers: use "npm run ai:check" with your key. */
+'use strict';
+const fs = require('fs'), os = require('os'), path = require('path');
+process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'nexus-ai-'));
+process.env.SECRET = 'ai-test-secret-that-is-long-enough-0123456789abcdef';
+const cfg = require('../server/config'), U = require('../server/util'), privacy = require('../server/privacy'), ai = require('../server/ai'), E = require('../public/assets/js/engine.js');
+const standin = require('./groq-standin');
+let pass = 0, fail = 0;
+const ok = (c, n, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { fail++; console.log('  ✗ ' + n + (x !== undefined ? '  → ' + JSON.stringify(x).slice(0, 300) : '')); } };
+const section = (t) => console.log('\n' + t);
+const throws = async (fn) => { try { await fn(); return null; } catch (e) { return e; } };
+
+(async () => {
+  section('Strict calendar days');
+  ok(U.validDay('2027-02-28') === '2027-02-28' && U.validDay('2028-02-29') === '2028-02-29', 'real days pass, including 29 February in a leap year');
+  ok(U.validDay('2027-02-29') === null && U.validDay('2027-04-31') === null && U.validDay('2027-13-01') === null && U.validDay('2027-00-10') === null && U.validDay('2027-01-00') === null, 'days that do not exist are refused (they used to roll into the next month or throw)');
+  ok(U.validDay('27-01-01') === null && U.validDay('2027-1-1') === null && U.validDay('0001-01-01') === null && U.validDay('3000-01-01') === null && U.validDay(null) === null && U.validDay({}) === null, 'wrong shapes and absurd years are refused');
+  ok(U.dayToIso('2027-03-31') === '2027-03-31T12:00:00.000Z', 'a real day is stored at noon UTC, so it is the same day from UTC-12 to UTC+11');
+  const bad = await throws(() => U.dayToIso('2027-02-29', 'That expiry date'));
+  ok(bad && bad.status === 400 && /expiry date is not a real calendar date/.test(bad.message), 'an impossible day is a clear 400, not a 500', bad && bad.message);
+
+  section('Privacy filter');
+  const text = 'Name: Priya Sharma\nPolicy No: HDFC-2231-8899  PAN ABCDE1234F  Aadhaar 2345 6789 0123\nPhone +91 98765 43210, mail priya@example.com\nCard 4111 1111 1111 1111\nPassword: hunter2\nPassport Z1234567  DOB: 01/02/1990\nValid until 12 Mar 2027. See https://x.io/t?k=abc123\nMeera Rao is the nominee.';
+  const r = privacy.redact(text, { names: ['Priya Sharma', 'Meera Rao'] });
+  ['ABCDE1234F', '2345 6789 0123', '98765 43210', 'priya@example.com', '4111 1111 1111 1111', 'hunter2', 'Z1234567', '01/02/1990', 'abc123', 'HDFC-2231-8899', 'Priya', 'Sharma', 'Meera'].forEach((v) => ok(!r.text.includes(v), 'hidden: ' + v));
+  ok(r.text.includes('12 Mar 2027'), 'the date that matters for an expiry is kept');
+  ok(/\[PERSON_1\]/.test(r.text) && /\[PERSON_2\]/.test(r.text) && r.total >= 10, 'each hidden value becomes a placeholder, and the count is reported', r.counts);
+  ok(privacy.restore('Hello [PERSON_1], see [PAN_1] and [PERSON_2].', r.map) === 'Hello Priya Sharma, see [pan hidden] and Meera Rao.', 'names come back into a reply for their owner; identifiers never do');
+  const f = privacy.redactFacts([{ id: 'n1', type: 'document', name: 'Meera Rao health policy', detail: 'Policy no HDFC-889900', expires: '2027-03-01', links: ['insured → Meera Rao'] }], { names: ['Meera Rao'] });
+  ok(f.facts[0].id === 'n1' && f.facts[0].expires === '2027-03-01' && !JSON.stringify(f.facts).includes('Meera') && !JSON.stringify(f.facts).includes('889900'), 'facts keep ids and dates and lose names and numbers');
+  ok(privacy.redact('a [REMOVED] gsk_abcdefghijklmnopqrstuvwxyz0123456789').text.includes('[SECRET_1]'), 'an API-key-shaped string is removed');
+  ok(privacy.redact('Recovery code: 1234-5678\nOther line').text.split('\n')[0] === '[REMOVED]', 'a line about recovery codes or passwords is dropped');
+
+  const gq = await standin.start(E);
+  cfg.GROQ_API_KEY = 'test-key'; cfg.GROQ_BASE_URL = gq.url; cfg.AI_TOKENS_PER_MINUTE = 7000; cfg.AI_USER_DAILY_CALLS = 120;
+  const PASS = 'REPUBLIC OF INDIA\nPASSPORT\nName: Asha Verma\nPassport No: Z1234567\nPhone +91 98765 43210\nDate of Expiry: 14/03/2031';
+
+  section('Sorting an upload (classification)');
+  ai.reset();
+  let c = await ai.classify({ filename: 'Asha Verma scan.pdf', text: PASS }, { names: ['Asha Verma'], userId: 'u1' });
+  const q = gq.requests[0], sent = q.raw;
+  ok(q.body.model === 'openai/gpt-oss-20b', 'sorting uses the classification model (gpt-oss-20b)', q.body.model);
+  ok(q.body.reasoning_effort === 'low' && q.body.max_completion_tokens >= 500 && q.body.max_tokens === undefined, 'low reasoning effort, and an output allowance big enough to think and answer (max_completion_tokens, not the old max_tokens)', { r: q.body.reasoning_effort, m: q.body.max_completion_tokens });
+  ok(q.body.response_format && q.body.response_format.type === 'json_object', 'JSON mode is requested');
+  ok(q.auth === 'Bearer test-key', 'the key goes in the Authorization header');
+  ok(!/Z1234567|98765|Asha|Verma/.test(sent), 'the request carries no passport number, phone number or name', sent.slice(0, 200));
+  ok(/\[PASSPORT_1\]/.test(sent) && /Date of Expiry: 14\/03\/2031/.test(sent.replace(/\\n/g, '\n').replace(/\\\//g, '/')), 'placeholders went out; the expiry line stayed');
+  ok(!/confidence/i.test(q.body.messages[0].content), 'the model is not asked for a confidence percentage');
+  ok(c.kind === 'Passport' && c.confidence === undefined && c.number === undefined, 'the result has a kind and no invented confidence or number (the stand-in sent both; they are ignored)', c);
+  ok(c.hidden >= 3 && /phone number/.test(c.hiddenKinds), 'the result says what was hidden', c.hiddenKinds);
+
+  gq.script.push({ content: JSON.stringify({ kind: 'Passport', title: 'Passport', expires: '2027-02-29', issued: '2027-13-01' }) });
+  c = await ai.classify({ filename: 'x.txt', text: 'Passport' }, {});
+  ok(c.expires === null && c.issued === null, 'impossible dates from the model are dropped');
+  gq.script.push({ content: JSON.stringify({ kind: 'Spaceship licence', title: 'x' }) });
+  ok((await throws(() => ai.classify({ filename: 'x.txt', text: 'x' }, {}))) !== null, 'a kind outside the closed list is refused');
+  gq.script.push({ content: 'not json at all' });
+  ok((await throws(() => ai.classify({ filename: 'x.txt', text: 'x' }, {}))) !== null, 'a reply that is not JSON is refused');
+  gq.script.push({ content: '```json\n{"kind":"Passport","title":"Passport"}\n```' });
+  ok((await ai.classify({ filename: 'x.txt', text: 'x' }, {})).kind === 'Passport', 'JSON wrapped in a code fence is still understood');
+
+  section('Answering a question');
+  const facts = [{ id: 'd_passport', type: 'document', name: 'Asha Verma passport', detail: 'Identity', category: 'identity', number: 'Z•••67', expires: '2031-03-14', links: ['filed with → Asha Verma'] }];
+  gq.requests.length = 0;
+  let a = await ai.answer('When does Asha Verma’s passport expire? Call 98765 43210', facts, [{ id: 'd_passport', text: 'Passport No Z1234567 expires 14/03/2031 for Asha Verma' }], { names: ['Asha Verma'], userId: 'u1' });
+  const qa = gq.requests[0];
+  ok(qa.body.model === 'openai/gpt-oss-120b', 'questions use the answer model (gpt-oss-120b)', qa.body.model);
+  ok(!/Asha|Verma|Z1234567|98765/.test(qa.raw), 'the question, the facts and the passage reach Groq without names or numbers', qa.raw.slice(0, 300));
+  ok(/14 Mar 2031/.test(a.answer) && a.found === true, 'the answer is shown with the date from the records', a.answer);
+  ok(a.sources.length === 1 && a.sources[0] === 'd_passport', 'a cited id that was not in the evidence is dropped', a.sources);
+  ok(/\bAsha Verma\b/.test(a.answer) || !/\[PERSON/.test(a.answer), 'placeholders never reach the person', a.answer);
+  gq.mode = 'ungrounded';
+  const e1 = await throws(() => ai.answer('when', facts, [], {}));
+  ok(e1 && /not in your records/.test(e1.message), 'an answer with a date that is not in the evidence is rejected, so the local answer is used', e1 && e1.message);
+  gq.mode = 'ok';
+  ok(ai.grounded('It falls on 14 Mar 2031.', JSON.stringify(facts)).ok && !ai.grounded('It falls on 15 Mar 2031.', JSON.stringify(facts)).ok, 'the grounding check compares dates by the day, in any written form');
+
+  section('Limits, retries and fallbacks');
+  ai.reset(); gq.requests.length = 0;
+  gq.script.push({ status: 500, body: 'boom' }, { status: 500, body: 'boom' });
+  c = await ai.classify({ filename: 'x.txt', text: 'passport' }, {});
+  const used = gq.requests.map((x) => x.body.model);
+  ok(used.length >= 2 && used[0] === 'openai/gpt-oss-20b' && used.includes('openai/gpt-oss-120b') && c.model === 'openai/gpt-oss-120b', 'when the first model fails, the next one is tried', used);
+  ai.reset(); gq.requests.length = 0;
+  gq.script.push({ status: 429, headers: { 'retry-after': '0' } });
+  c = await ai.classify({ filename: 'x.txt', text: 'passport' }, {});
+  ok(gq.requests.length === 2 && gq.requests[0].body.model === gq.requests[1].body.model, 'a short Retry-After is waited out and the same model is tried again', gq.requests.length);
+  ai.reset(); gq.requests.length = 0;
+  gq.script.push({ status: 429, headers: { 'retry-after': '30' } });
+  c = await ai.classify({ filename: 'x.txt', text: 'passport' }, {});
+  ok(gq.requests.length === 2 && gq.requests[1].body.model !== gq.requests[0].body.model, 'a long Retry-After sends the request to the next model at once', gq.requests.map((x) => x.body.model));
+  gq.requests.length = 0; c = await ai.classify({ filename: 'x.txt', text: 'passport' }, {});
+  ok(gq.requests.length === 1 && gq.requests[0].body.model === 'openai/gpt-oss-120b', 'the busy model is skipped for a while (no hammering)', gq.requests.map((x) => x.body.model));
+  ok(ai.snapshot().usage.rateLimited >= 2, 'rate limits are counted in the usage report');
+  ai.reset(); gq.requests.length = 0;
+  gq.script.push({ status: 413, body: JSON.stringify({ error: { message: 'Request too large' } }) });
+  let e = await throws(() => ai.classify({ filename: 'x.txt', text: 'passport' }, {}));
+  ok(e && e.code === 'toolarge' && gq.requests.length === 1, 'a "too large" refusal stops straight away (another model would refuse too)', e && e.code);
+  ai.reset(); gq.requests.length = 0;
+  gq.script.push({ content: '', finish: 'length' });
+  c = await ai.classify({ filename: 'x.txt', text: 'passport' }, {});
+  ok(gq.requests.length === 2 && gq.requests[1].body.max_completion_tokens > gq.requests[0].body.max_completion_tokens, 'a reply emptied by thinking is asked again with more room', gq.requests.map((x) => x.body.max_completion_tokens));
+  ai.reset(); gq.requests.length = 0;
+  gq.script.push({ status: 400, body: JSON.stringify({ error: { message: 'reasoning_effort is not supported with this model' } }) });
+  c = await ai.classify({ filename: 'x.txt', text: 'passport' }, {});
+  ok(gq.requests.length === 2 && gq.requests[0].body.reasoning_effort === 'low' && gq.requests[1].body.reasoning_effort === undefined, 'a model that rejects reasoning_effort is retried without it', gq.requests.map((x) => x.body.reasoning_effort));
+  ai.reset(); gq.requests.length = 0;
+  gq.script.push({ status: 400, body: JSON.stringify({ error: { message: 'response_format json_object is not supported' } }) });
+  c = await ai.classify({ filename: 'x.txt', text: 'passport' }, {});
+  ok(gq.requests.length === 2 && gq.requests[0].body.response_format && !gq.requests[1].body.response_format, 'a rejected JSON mode is retried without it, and the reply is still validated', gq.requests.length);
+  ai.reset(); gq.requests.length = 0; gq.mode = 'fail';
+  for (let i = 0; i < 3; i++) await throws(() => ai.classify({ filename: 'x.txt', text: 'passport' }, {}));
+  const n0 = gq.requests.length;
+  e = await throws(() => ai.classify({ filename: 'x.txt', text: 'passport' }, {}));
+  ok(ai.snapshot().paused && ai.available() === false && /paused/.test(e.message) && gq.requests.length === n0, 'after three failed requests in a row the circuit opens: the next call fails at once, with no request', { paused: ai.snapshot().paused, extra: gq.requests.length - n0 });
+  gq.mode = 'ok'; ai.reset();
+  ok(ai.available(), 'and reset closes it again');
+  gq.script.push({ status: 401, body: JSON.stringify({ error: { message: 'Invalid API Key' } }) });
+  e = await throws(() => ai.classify({ filename: 'x.txt', text: 'passport' }, {}));
+  ok(e && e.code === 'auth' && ai.available() === false, 'a rejected key pauses the AI for ten minutes instead of retrying every click');
+  ai.reset();
+
+  section('Time limits and stopping');
+  gq.requests.length = 0; gq.script.push({ delay: 3000 }, { delay: 3000 });
+  let t0 = Date.now();
+  e = await throws(() => ai.call([{ role: 'user', content: 'hi' }], { task: 'answer', timeout: 700, budget: 1500 }));
+  ok(e && Date.now() - t0 < 2600, 'a slow provider cannot hold a request past its time budget (' + (Date.now() - t0) + ' ms)');
+  ai.reset();
+  const ctl = new AbortController(); gq.script.push({ delay: 2000 }); t0 = Date.now(); setTimeout(() => ctl.abort(), 150);
+  e = await throws(() => ai.call([{ role: 'user', content: 'hi' }], { task: 'answer', signal: ctl.signal }));
+  const failures0 = ai.snapshot().failures;
+  ok(e && e.code === 'aborted' && Date.now() - t0 < 1200, 'Stop cancels the request in flight (' + (Date.now() - t0) + ' ms)', e && e.code);
+  ai.reset();
+
+  section('Free-plan budgets');
+  cfg.AI_USER_DAILY_CALLS = 3; ai.reset(); gq.requests.length = 0;
+  for (let i = 0; i < 3; i++) await ai.call([{ role: 'user', content: 'hi' }], { task: 'answer', userId: 'budget-user' });
+  e = await throws(() => ai.call([{ role: 'user', content: 'hi' }], { task: 'answer', userId: 'budget-user' }));
+  ok(e && e.code === 'budget' && gq.requests.length === 3, 'one person cannot use up the whole free allowance (daily cap), and the 4th call sends nothing');
+  ok((await ai.call([{ role: 'user', content: 'hi' }], { task: 'answer', userId: 'someone-else' })).text, 'another person is unaffected');
+  cfg.AI_USER_DAILY_CALLS = 120; ai.reset();
+  cfg.AI_TOKENS_PER_MINUTE = 1500; gq.requests.length = 0;
+  e = await throws(() => ai.call([{ role: 'user', content: 'x'.repeat(6000) }], { task: 'answer' }));
+  ok(e && e.code === 'toolarge' && gq.requests.length === 0, 'a request bigger than the per-minute budget is never sent');
+  gq.script.push({ usage: { prompt_tokens: 900, completion_tokens: 300, total_tokens: 1200 } });
+  await ai.call([{ role: 'user', content: 'hi' }], { task: 'answer' });
+  e = await throws(() => ai.call([{ role: 'user', content: 'y'.repeat(1500) }], { task: 'answer' }));
+  ok(e && e.code === 'busy', 'a second request in the same minute waits for token room instead of earning a 429 (the free plan allows about 8,000 tokens a minute)', e && e.code);
+  ok(ai.snapshot().usage.skippedBusy >= 1 && ai.snapshot().tokensThisMinute >= 1200, 'usage is reported without any content');
+  cfg.AI_TOKENS_PER_MINUTE = 7000; ai.reset();
+
+  section('Configuration');
+  ok(cfg.GROQ_ANSWER_MODEL === 'openai/gpt-oss-120b' && cfg.GROQ_CLASSIFICATION_MODEL === 'openai/gpt-oss-20b' && cfg.GROQ_FALLBACKS.join() === 'openai/gpt-oss-20b', 'defaults: gpt-oss-120b answers, gpt-oss-20b sorts, gpt-oss-20b as the fallback');
+  ok(!cfg.GROQ_MODELS.some((m) => /llama-3\.(1|3)/.test(m)), 'the retired Llama models are gone from the defaults');
+  const env = fs.readFileSync(path.join(__dirname, '..', '.env.example'), 'utf8');
+  ok(!/llama-3\.(1|3)/.test(env) && /GROQ_MODEL=openai\/gpt-oss-120b/.test(env) && /GROQ_CLASSIFICATION_MODEL=openai\/gpt-oss-20b/.test(env), '.env.example names the current models');
+  ok(!ai.modelsFor('classify').includes('llama-3.3-70b-versatile') && ai.modelsFor('classify')[0] === 'openai/gpt-oss-20b' && ai.modelsFor('answer')[0] === 'openai/gpt-oss-120b', 'each job starts with its own model');
+
+  await gq.close();
+  console.log('\n' + pass + ' passed, ' + fail + ' failed');
+  process.exit(fail ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

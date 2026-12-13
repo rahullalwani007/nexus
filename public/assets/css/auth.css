@@ -1,0 +1,116 @@
+/* NEXUS — sign in, sign up, password reset, first-run setup.
+   One centred column on the page, the way the film draws the sign-in: the logo, a heading, pill fields, a bone button, the demo people.
+   Dark gets the film's soft glow and grain; light is the same column on the light canvas. */
+body.auth { min-height: 100vh; display: block; position: relative; overflow-x: clip; background: var(--canvas); color: var(--ink); }
+[data-theme='dark'] body.auth { background: radial-gradient(1100px 560px at 76% -10%, rgba(255,255,255,.05), transparent 70%), radial-gradient(760px 520px at 4% 112%, rgba(255,176,46,.04), transparent 70%), #050505; background-attachment: fixed; }
+[data-theme='dark'] body.auth::after { content: ''; position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: .035; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+.auth-theme { position: fixed; top: 18px; right: 18px; z-index: 5; }
+.auth-main { min-height: 100vh; padding: max(28px, 8.667vh) 20px 56px; min-width: 0; }
+.auth-box { width: min(440px, 100%); margin: 0 auto; min-width: 0; text-align: center; }
+.auth-logo { display: flex; width: fit-content; margin: 0 auto; align-items: center; justify-content: center; gap: 12px; font: 700 22px var(--font-body); letter-spacing: -.01em; color: var(--ink); text-decoration: none; }
+.auth-box h1 { margin: 23px 0 0; font-family: var(--font-display); font-weight: 700; font-size: 38px; line-height: 1.21; letter-spacing: -.045em; }
+.auth-box h1:focus { outline: none; }
+.auth-box .sub { margin: 8px 0 -2px; font-size: 15px; line-height: 1.5; color: var(--mt); }
+.auth-box .sub b { color: var(--ink); font-weight: 600; }
+.auth-form { display: grid; gap: 10px; margin-top: 28px; text-align: left; }
+#step-login > .note, .auth-box > .note, #ask > .note { margin-top: 18px; text-align: left; }
+
+/* fields: pills, with the label kept for screen readers */
+.auth-form .field { gap: 0; position: relative; }
+.auth-form .field > label, .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.auth-form .input-wrap { position: relative; }
+body.auth .input { height: 48px; border-radius: 99px; padding: 0 20px; font-size: 14.5px; background-color: transparent; border: 0; box-shadow: 0 0 0 1px var(--ln2) inset; color: var(--ink); transition: box-shadow .18s; }
+body.auth .input::placeholder { color: var(--mt); }
+body.auth .input:hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 38%, transparent) inset; }
+body.auth .input:focus { outline: none; box-shadow: 0 0 0 2px var(--ink) inset; }
+body.auth .field.invalid .input { box-shadow: 0 0 0 1.5px var(--signal) inset; }
+body.auth .input[readonly] { color: var(--mt); }
+.auth-form .field .err, .auth-form .field .hint { margin: 7px 0 0 20px; font-size: 12.5px; }
+.auth-form .field .hint { color: var(--dm); }
+.auth-form .input-wrap > .toggle { right: 8px; width: 34px; height: 34px; }
+.pw-forgot { position: absolute; right: 48px; top: 50%; transform: translateY(-50%); font-size: 13px; font-weight: 500; color: var(--mt); text-decoration: none; padding: 6px 4px; border-radius: 8px; }
+.pw-forgot:hover { color: var(--ink); }
+.input-wrap.has-forgot .input { padding-right: 160px; }
+.input.otp { text-align: center; letter-spacing: .5em; padding-left: .5em; font-size: 20px; font-variant-numeric: tabular-nums; }
+.pw-meter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 20px 0; }
+.pw-meter i { height: 4px; border-radius: 99px; background: var(--surface-3); transition: background .2s; }
+.pw-meter[data-s='1'] i:nth-child(-n+1) { background: var(--signal); } .pw-meter[data-s='2'] i:nth-child(-n+2) { background: #e0a030; } .pw-meter[data-s='3'] i:nth-child(-n+3) { background: #7bbf4a; } .pw-meter[data-s='4'] i { background: var(--ok); }
+
+/* buttons */
+body.auth .auth-form .btn.lg, body.auth .auth-box .btn.lg { height: 48px; border-radius: 99px; font-size: 14px; font-weight: 600; justify-content: center; }
+body.auth .btn.primary { background: var(--btn-main); color: #0b0b0b; }
+[data-theme='light'] body.auth .btn.primary { color: #fff; }
+body.auth .btn.primary:hover { background: var(--btn-main-hover); }
+body.auth .btn.ghost { border: 0; box-shadow: 0 0 0 1px var(--ln2) inset; }
+body.auth .btn.ghost:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.g-slot { display: grid; gap: 8px; justify-items: stretch; min-height: 48px; }
+.g-slot .btn[disabled] { opacity: .6; }
+.g-slot .fine { margin: 0; font-size: 12.5px; color: var(--dm); text-align: center; line-height: 1.45; }
+.auth-form .row-between { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13.5px; margin-top: 2px; }
+body.auth .link-btn { background: none; border: 0; padding: 0; font: inherit; color: var(--mt); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+body.auth .link-btn:hover { color: var(--ink); }
+
+/* the demo people */
+#demo-wrap { margin-top: 24px; }
+/* The demo accounts are known to be on from the last visit, so their space is held before the settings arrive (divider + 4 buttons of 46px with 8px gaps). */
+html.demo-hint #demo-wrap[hidden] { display: block; visibility: hidden; height: calc(31.125px + 4 * 46px + 3 * 8px); }
+.divider { display: flex; align-items: center; gap: 14px; color: var(--dm); font-size: 12.5px; line-height: 1.21; margin: 0 0 16px; }
+.divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--ln); }
+.demo-grid { display: grid; gap: 8px; }
+.demo-btn { height: 46px; border: 0; background: transparent; border-radius: 14px; box-shadow: 0 0 0 1px var(--ln) inset; display: flex; align-items: center; gap: 12px; padding: 0 14px; text-align: left; font: 600 14px var(--font-body); color: var(--ink); cursor: pointer; transition: background-color .18s, box-shadow .18s, color .18s; width: 100%; }
+.demo-btn:hover { box-shadow: 0 0 0 1px var(--ln2) inset; background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.demo-btn small { display: block; color: var(--dm); font-weight: 500; font-size: 12px; margin-top: 1px; line-height: 1.25; }
+.demo-btn .avt { width: 36px; height: 36px; border-radius: 50%; background: var(--surface-2); box-shadow: 0 0 0 1px var(--ln2) inset; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex: none; }
+.demo-btn.sel { background: var(--btn-main); color: #0b0b0b; box-shadow: none; }
+[data-theme='light'] .demo-btn.sel { color: #fff; }
+.demo-btn.sel small { color: rgba(0,0,0,.55); }
+[data-theme='light'] .demo-btn.sel small { color: rgba(255,255,255,.65); }
+.demo-btn.sel .avt { background: rgba(0,0,0,.1); box-shadow: none; color: inherit; }
+.auth-foot { margin-top: 26px; font-size: 14px; color: var(--mt); line-height: 1.6; }
+.auth-foot a, .auth-box .note a { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.auth-foot small { display: block; margin-top: 6px; font-size: 12.5px; color: var(--dm); }
+
+/* notes inside the column */
+.auth-box .note { display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; border-radius: 16px; font-size: 14px; line-height: 1.5; background: var(--surface-2); color: var(--ink-2); box-shadow: 0 0 0 1px var(--ln) inset; }
+.auth-box .note[hidden] { display: none; }
+.auth-box .note svg { flex: none; margin-top: 2px; }
+.auth-box .note.ok { background: var(--ok-soft); color: var(--ok); box-shadow: none; } .auth-box .note.warn { background: var(--warn-soft); color: var(--warn); box-shadow: none; } .auth-box .note.info { background: var(--surface-2); color: var(--ink-2); }
+.auth-box .note.err { background: var(--signal-soft); color: var(--signal-strong); box-shadow: none; } [data-theme='dark'] .auth-box .note.err { color: var(--signal); }
+.auth-form .note { margin: 0; }
+/* the round icon tile on the 'done' cards */
+.tile-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; background: var(--brand-soft); color: var(--accent); }
+.tile-ic.sm { width: 32px; height: 32px; border-radius: 10px; } .tile-ic.ok { background: var(--ok-soft); color: var(--ok); } .tile-ic.danger { background: var(--signal-soft); color: var(--signal-strong); } .tile-ic.ai { background: var(--ai-soft); color: var(--ai); } .tile-ic.warn { background: var(--warn-soft); color: var(--warn); }
+.done-card { text-align: center; padding-top: 4px; }
+.done-card .tile-ic { margin: 26px auto 0; width: 64px; height: 64px; border-radius: 20px; }
+.done-card h1 { margin-top: 20px; }
+.done-card .sub { margin-bottom: 22px; }
+
+/* first-run setup: the same column, a little wider, with a progress line */
+body.auth.ob-page .auth-box { width: min(560px, 100%); }
+.ob-top { display: flex; align-items: center; justify-content: space-between; margin: 0 0 30px; text-align: left; }
+.ob-top .auth-logo { font-size: 18px; gap: 10px; margin: 0; }
+.ob-steps { display: flex; gap: 8px; margin: 0 0 34px; }
+.ob-steps i { flex: 1; height: 3px; border-radius: 99px; background: var(--ln2); transition: background .3s; }
+.ob-steps i.on { background: var(--ink); }
+.ob-page h1 { font-size: 34px; }
+.ob-card { margin-top: 26px; padding: 22px 22px 24px; border-radius: 22px; box-shadow: 0 0 0 1px var(--ln) inset; background: color-mix(in srgb, var(--ink) 2.5%, transparent); display: grid; gap: 14px; text-align: left; }
+.ob-card .field { gap: 0; }
+.ob-card .field > label { position: static; width: auto; height: auto; margin: 0 0 7px 4px; clip: auto; overflow: visible; font-size: 13px; font-weight: 600; color: var(--mt); white-space: normal; }
+.ob-card .field .hint { margin: 7px 0 0 4px; }
+.ob-card .field .err { margin: 7px 0 0 4px; }
+body.auth .ob-card select.input { padding-right: 40px; }
+.ob-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; gap: 12px; }
+.ob-foot .btn { height: 48px; padding: 0 26px; font-size: 14px; font-weight: 600; }
+.ob-opt { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; border-radius: 16px; box-shadow: 0 0 0 1px var(--ln) inset; cursor: pointer; transition: box-shadow .18s, background-color .18s; text-align: left; }
+.ob-opt:hover { box-shadow: 0 0 0 1px var(--ln2) inset; }
+.ob-opt:has(input:checked) { box-shadow: 0 0 0 1.5px var(--ink) inset; }
+.ob-opt b { display: block; font-size: 14.5px; } .ob-opt small { color: var(--dm); font-size: 13px; line-height: 1.45; display: block; margin-top: 3px; font-weight: 500; }
+.ob-opt .switch { margin-left: auto; flex: none; }
+
+@media (max-width: 520px) {
+  .auth-main { padding-top: 76px; }
+  .auth-box h1 { font-size: 32px; }
+  .input-wrap.has-forgot .input { padding-right: 150px; }
+  .pw-forgot { font-size: 12.5px; right: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { body.auth .input, .demo-btn, .ob-opt { transition: none; } }

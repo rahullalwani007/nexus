@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard · NEXUS</title>
+<meta name="description" content="NEXUS digital continuity platform">
+<meta name="theme-color" content="#050505">
+<script src="/assets/js/theme-init.js"></script>
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/base.css">
+<link rel="stylesheet" href="/assets/css/app.css">
+<link rel="stylesheet" href="/assets/css/pages.css">
+</head>
+<body class="app" data-page="dashboard" data-roles="owner" data-title="Dashboard">
+<a class="skip" href="#view">Skip to content</a>
+<script src="/assets/js/shell-early.js"></script>
+<main id="view">
+<div class="page-head">
+  <div><h1 id="hello">Welcome back</h1><p id="hello-sub">Here is how ready you are for a bad day.</p></div>
+  <div class="page-actions"><a class="btn primary" href="vault.html?upload=1"><i data-i="upload" data-s="16"></i>Upload a record</a></div>
+</div>
+<div class="dash">
+  <div class="d-col d-main">
+    <section class="card d-score" id="score-card" data-st style="--i:0" aria-label="Continuity score"></section>
+    <section class="card d-nominee" id="nominee-card" data-st style="--i:1" aria-label="Nominee coverage"></section>
+    <section class="card d-actions" id="actions-card" data-st style="--i:2" aria-label="Next best actions"></section>
+    <section class="card d-checkin" id="checkin-card" aria-label="Check-in switch" hidden></section>
+  </div>
+  <div class="d-col d-side">
+    <section class="card" id="deadlines" data-st style="--i:3" aria-label="Coming up"></section>
+    <section class="card" id="circle" data-st style="--i:4" aria-label="Your circle"></section>
+    <section class="card d-activity" id="activity" data-st style="--i:5" aria-label="Recent activity"></section>
+  </div>
+</div>
+</main>
+<script src="/assets/js/boot.js" data-boot="app" data-load="icons,core,api,engine,data,charts,graph,actions,ai-explain,shell,pages/dashboard,pages/dash-live"></script>
+</body>
+</html>

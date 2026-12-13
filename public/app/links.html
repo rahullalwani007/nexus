@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Share links · NEXUS</title>
+<meta name="description" content="NEXUS digital continuity platform">
+<meta name="theme-color" content="#050505">
+<script src="/assets/js/theme-init.js"></script>
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/base.css">
+<link rel="stylesheet" href="/assets/css/app.css">
+<link rel="stylesheet" href="/assets/css/pages.css">
+</head>
+<body class="app" data-page="links" data-roles="owner" data-title="My Circle">
+<a class="skip" href="#view">Skip to content</a>
+<script src="/assets/js/shell-early.js"></script>
+<main id="view">
+<div class="page-head">
+  <div><h1>My Circle</h1><p>A time-limited, view-only link for someone with no account, like a bank or a hospital desk.</p></div>
+  <div class="page-actions"></div>
+</div>
+<div class="lk-grid" id="lk-grid">
+  <section class="lk-make" id="lk-make" aria-labelledby="lk-mh"><div class="skel" style="height:18px;width:40%"></div><div class="skel" style="height:48px;margin-top:20px"></div><div class="skel" style="height:48px;margin-top:8px"></div></section>
+  <section class="lk-view" id="lk-view" aria-labelledby="lk-vh" aria-live="polite"><h2 class="lk-h" id="lk-vh">Your link</h2><div id="lk-body"></div></section>
+</div>
+</main>
+<script src="/assets/js/boot.js" data-boot="app" data-load="icons,core,api,engine,data,charts,graph,actions,qr,viewer,shell,pages/links"></script>
+</body>
+</html>

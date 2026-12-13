@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create your vault · NEXUS</title>
+<meta name="description" content="Create a NEXUS account.">
+<meta name="theme-color" content="#050505">
+<script src="/assets/js/theme-init.js"></script>
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/base.css">
+<link rel="stylesheet" href="/assets/css/auth.css">
+</head>
+<body class="auth" data-page="register">
+<a class="skip" href="#f">Skip to the form</a>
+<button class="icon-btn auth-theme" id="a-theme" type="button" aria-label="Switch theme"></button>
+<main class="auth-main">
+<div class="auth-box">
+  <a class="auth-logo" href="/index.html" aria-label="NEXUS home"><span data-logo="44"></span>NEXUS</a>
+  <h1 id="h">Create your vault</h1><p class="sub" id="sub">Two minutes to set up. Next you add one trusted person and choose what opens in an emergency.</p>
+  <div class="note" id="notice" hidden role="status"></div>
+  <form class="auth-form" id="f" novalidate>
+    <div class="note err" id="form-err" hidden role="alert"></div>
+    <div class="field"><label for="name">Full name</label><div class="input-wrap"><input class="input" id="name" autocomplete="name" placeholder="Full name" required></div><span class="err">Enter your name.</span></div>
+    <div class="field"><label for="email">Email</label><div class="input-wrap"><input class="input" id="email" type="email" autocomplete="email" placeholder="Email" required></div><span class="err">Enter a valid email address.</span></div>
+    <div class="field"><label for="pw">Password</label><div class="input-wrap"><input class="input" id="pw" type="password" autocomplete="new-password" placeholder="Password, at least 8 characters" style="padding-right:52px" required><button class="icon-btn toggle" id="pw-eye" type="button" aria-label="Show password" aria-pressed="false"></button></div><div class="pw-meter" id="meter" data-s="0" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span class="hint" id="mlab" aria-live="polite">At least 8 characters. Longer is better; mix in numbers and a symbol.</span><span class="err" id="pw-err">Use at least 8 characters.</span></div>
+    <button class="btn primary lg block" id="go" type="submit">Create account</button>
+    <div class="g-slot" id="g-slot"></div>
+  </form>
+  <p class="auth-foot">Already have an account? <a href="login.html" id="login-link">Sign in</a><small>Your files are encrypted, you decide who sees what, and you can export or delete everything from Settings.</small></p>
+</div></main>
+<div class="note" id="signing" hidden role="status" style="position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:var(--canvas);box-shadow:var(--shadow-lg);align-items:center;z-index:90"><span class="spin"></span><span id="signing-t"></span></div>
+<script src="/assets/js/boot.js" data-boot="auth" data-load="icons,core,api,engine,data,charts,graph,auth"></script>
+</body>
+</html>

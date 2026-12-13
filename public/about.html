@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About · NEXUS</title>
+<meta name="description" content="About the NEXUS Major Project: goals, architecture, evaluation plan and team.">
+<meta name="theme-color" content="#050505">
+<script src="/assets/js/theme-init.js"></script>
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/base.css">
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body class="site">
+<header class="s-nav" id="top"><div class="sx">
+  <a class="s-brand" href="index.html" aria-label="NEXUS home"><span data-logo="32"></span>NEXUS</a>
+  <nav class="s-links" id="s-links" aria-label="Main"><a href="index.html#sc-vault">Vault</a><a href="index.html#sc-atlas">Atlas</a><a href="index.html#sc-emergency">Emergency</a><a href="about.html" aria-current="page">About</a></nav>
+  <div class="s-cta"><button class="icon-btn" id="s-theme" aria-label="Switch theme"></button><a class="btn ghost" href="login.html">Sign in</a><a class="btn primary" href="login.html?demo=owner">Open the demo</a><button class="icon-btn s-burger" id="s-burger" aria-label="Open menu" aria-expanded="false" aria-controls="s-links"><i data-i="menu" data-s="22"></i></button></div>
+</div></header><main id="main">
+<section class="page-hero"><div class="sx"><h1>Be ready for the day paperwork stops being boring</h1><p class="lead">NEXUS is a Major Project by four Computer Science and Engineering students at J.B. Institute of Engineering and Technology. It asks one question: when a phone is lost or a passport goes missing, how quickly can you, and the right people around you, know what to do?</p></div></section>
+
+<section class="sec" style="padding-top:24px"><div class="sx">
+  <h2 style="max-width:20ch">What it sets out to do</h2>
+  <ol class="objs">
+    <li><span>A secure vault that stores personal documents and files each one under the right category automatically.</span></li>
+    <li><span>A personal knowledge graph that links documents, assets, accounts, contacts, deadlines and events.</span></li>
+    <li><span>An emergency mode that turns the graph into a checklist and a prioritised recovery plan the moment a crisis is declared.</span></li>
+    <li><span>Controlled, progressive disclosure through role-based rules and a tamper-evident audit trail, independent of the AI.</span></li>
+    <li><span>A scenario simulator for rehearsing a lost phone, a stolen laptop, missing documents or a disrupted trip before it happens.</span></li>
+    <li><span>An evaluation plan with concrete measures: retrieval accuracy, classification accuracy, hallucination rate, authorisation violations and latency.</span></li>
+  </ol>
+</div></section>
+
+<section class="sec alt" id="architecture"><div class="sx">
+  <h2 style="max-width:20ch">Five layers, each replaceable</h2>
+  <p class="lead">The AI proposes. A deterministic rule layer decides what anyone sees. The audit log records both.</p>
+  <div class="layers">
+    <div class="layer"><span class="tile-ic"><i data-i="layers" data-s="22"></i></span><div><b>Presentation</b><small>The vault, graph explorer, emergency screens and dashboards.</small></div><span class="tech">HTML, CSS, JavaScript</span></div>
+    <div class="layer"><span class="tile-ic info"><i data-i="activity" data-s="22"></i></span><div><b>Application</b><small>REST API, sign-in with email or Google, two-step codes, role checks, and document reading with OCR.</small></div><span class="tech">Node.js 22</span></div>
+    <div class="layer"><span class="tile-ic ai"><i data-i="cpu" data-s="22"></i></span><div><b>AI reasoning</b><small>Classifies uploads and drafts answers, grounded in the user’s own graph. If the model is down, built-in rules take over. No custom model is trained.</small></div><span class="tech">Groq-hosted LLM</span></div>
+    <div class="layer"><span class="tile-ic ok"><i data-i="database" data-s="22"></i></span><div><b>Data</b><small>Records, links and sessions in a database. Uploaded files are encrypted before they are written to disk.</small></div><span class="tech">SQLite, AES-256-GCM</span></div>
+    <div class="layer"><span class="tile-ic danger"><i data-i="shield-check" data-s="22"></i></span><div><b>Security and audit</b><small>Role-based disclosure rules and a hash-chained log of every sensitive action.</small></div><span class="tech">Google OAuth 2.0, TOTP, SHA-256</span></div>
+  </div>
+  <div class="notice"><i data-i="info" data-s="20"></i><span><b>About this build.</b> The Stage-I report planned React, PostgreSQL and object storage. This build keeps the same five layers but uses parts that start with one command and no installs: a Node.js server and a SQLite database. Swapping in the planned stack later changes the data layer, not the screens or the rules.</span></div>
+</div></section>
+
+<section class="sec"><div class="sx split">
+  <div><h2>How we will know it works</h2><p class="lead">Measures from the Stage-I report, run live by the server on the Evaluation page.</p><a class="btn primary" href="login.html?demo=admin&next=app/evaluation.html" style="margin-top:8px">See live checks</a></div>
+  <div class="gaps">
+    <div class="gap-item"><span class="tile-ic"><i data-i="search" data-s="22"></i></span><div><h3>Retrieval accuracy</h3><p>How often “Find anything” returns the right record.</p></div></div>
+    <div class="gap-item"><span class="tile-ic ai"><i data-i="sparkles" data-s="22"></i></span><div><h3>Classification accuracy</h3><p>How often an upload is filed under the right category.</p></div></div>
+    <div class="gap-item"><span class="tile-ic warn"><i data-i="alert" data-s="22"></i></span><div><h3>Hallucination rate</h3><p>How often an answer says something the user’s own graph does not support.</p></div></div>
+    <div class="gap-item"><span class="tile-ic danger"><i data-i="lock" data-s="22"></i></span><div><h3>Authorisation violations</h3><p>Records shown to a role that should not see them. The target is none.</p></div></div>
+    <div class="gap-item"><span class="tile-ic ok"><i data-i="zap" data-s="22"></i></span><div><h3>Latency</h3><p>Time from question to a grounded answer.</p></div></div>
+  </div>
+</div></section>
+
+<section class="sec alt"><div class="sx">
+  <h2 style="max-width:20ch">Where the project stands</h2>
+  <div class="layers" style="margin-top:28px">
+    <div class="layer"><span class="tile-ic ok"><i data-i="check-circle" data-s="22"></i></span><div><b>Stage I: design and specification</b><small>Requirements, architecture, data model and evaluation plan.</small></div><span class="tech">Done</span></div>
+    <div class="layer"><span class="tile-ic ok"><i data-i="check-circle" data-s="22"></i></span><div><b>Front-end prototype</b><small>Every screen, with the rules, scenarios and audit chain designed and tested on sample data first.</small></div><span class="tech">Done</span></div>
+    <div class="layer"><span class="tile-ic ok"><i data-i="check-circle" data-s="22"></i></span><div><b>Stage II: backend, AI layer and evaluation</b><small>Accounts with email and Google sign-in, encrypted storage, the Groq language model with a built-in fallback, and the live measurements above. This build.</small></div><span class="tech">Built</span></div>
+  </div>
+</div></section>
+
+<section class="sec alt" id="faq"><div class="sx">
+  <h2>Questions people ask</h2>
+  <div class="faq">
+    <details><summary>Is this real data?</summary><p>The demo is sample data. When you create an account you start with an empty vault, and what you upload is encrypted on the server and visible only to you and the people you invite. You can also load the sample records to explore first, and remove them with one click.</p></details>
+    <details><summary>Does the AI decide who sees my documents?</summary><p>No. A fixed rule table decides, using the person’s role and whether an emergency is active. The AI only works with what the rules already allow, and you can test any rule on the access policies page.</p></details>
+    <details><summary>What happens if the AI is unavailable?</summary><p>NEXUS falls back to built-in rules and retrieval-only answers. Your Vault, links, roles and audit log keep working and nothing is corrupted. Administrators can switch the AI off to see exactly that.</p></details>
+    <details><summary>Can a trusted contact see everything in an emergency?</summary><p>Only what the rules for their role allow. A doctor sees medical records, a lawyer sees legal and financial paperwork, and a family member sees most things. Every view is logged.</p></details>
+    <details><summary>How do I know the audit log has not been changed?</summary><p>Each entry stores a hash that includes the hash before it. Change one entry and every hash after it stops matching. The audit page checks your real log the same way and names the first entry that broke.</p></details>
+    <details><summary>Who built this?</summary><p>Four Computer Science and Engineering students at J.B. Institute of Engineering and Technology, as a Major Project for 2026–27. The team is listed below.</p></details>
+  </div>
+</div></section>
+
+<section class="sec" id="team"><div class="sx">
+  <h2>The team</h2>
+  <div class="team">
+    <div class="person"><span data-av="Rahul Lalwani"></span><div><b>Rahul Lalwani</b><small>B.Tech, Computer Science and Engineering</small></div></div>
+    <div class="person"><span data-av="Gaurav Nera"></span><div><b>Gaurav Nera</b><small>B.Tech, Computer Science and Engineering</small></div></div>
+    <div class="person"><span data-av="Kanishq Vaddepalli"></span><div><b>Kanishq Vaddepalli</b><small>B.Tech, Computer Science and Engineering</small></div></div>
+    <div class="person"><span data-av="Poorna Vigneshwar Rao Mallam"></span><div><b>Poorna Vigneshwar Rao Mallam</b><small>B.Tech, Computer Science and Engineering</small></div></div>
+  </div>
+  <p class="lead" style="margin-top:26px">Guided by <b>Mr. Vijay Parmar</b>, Assistant Professor, Department of Computer Science and Engineering, J.B. Institute of Engineering and Technology, Hyderabad. Academic year 2026–27.</p>
+  <div class="notice" style="background:var(--surface-2)"><i data-i="shield-check" data-s="20" style="color:var(--accent)"></i><span>Every person, document and number shown in the demo is invented sample data. No real personal records are used.</span></div>
+</div></section>
+</main><footer class="s-foot"><div class="sx">
+  <div><a class="s-brand" href="index.html"><span data-logo="30"></span>NEXUS</a><p>An intelligent digital continuity platform for emergency preparedness and information recovery.</p></div>
+  <div><h4>Product</h4><a href="index.html#sc-vault">Vault</a><a href="index.html#sc-atlas">Atlas</a><a href="index.html#sc-emergency">Emergency</a><a href="index.html#sc-audit">Audit trail</a></div>
+  <div><h4>Project</h4><a href="about.html">About</a><a href="about.html#architecture">Architecture</a><a href="about.html#team">Team</a></div>
+  <div><h4>Demo access</h4><a href="login.html?demo=owner">Account owner</a><a href="login.html?demo=contact">Family contact</a><a href="login.html?demo=doctor">Doctor</a><a href="login.html?demo=admin">Administrator</a></div>
+  <div class="legal"><span>NEXUS is a Major Project at J.B. Institute of Engineering and Technology, Department of CSE, 2026–27.</span><span>Major project build. Your records are encrypted on the server and private to your account.</span></div>
+</div></footer>
+<script src="/assets/js/boot.js" data-boot="auth" data-load="icons,core,about"></script>
+</body>
+</html>

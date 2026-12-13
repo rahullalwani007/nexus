@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas · NEXUS</title>
+<meta name="description" content="NEXUS digital continuity platform">
+<meta name="theme-color" content="#050505">
+<script src="/assets/js/theme-init.js"></script>
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/base.css">
+<link rel="stylesheet" href="/assets/css/app.css">
+<link rel="stylesheet" href="/assets/css/pages.css">
+</head>
+<body class="app" data-page="graph" data-roles="owner" data-title="Atlas">
+<a class="skip" href="#view">Skip to content</a>
+<script src="/assets/js/shell-early.js"></script>
+<main id="view" class="atlas-page">
+<div class="page-head">
+  <div><h1>Atlas</h1><p id="gl-sub">See what depends on what.</p></div>
+  <div class="pills" id="at-filter" role="group" aria-label="Show"></div>
+</div>
+<section class="atlas" id="atlas"><div class="at-stage"><canvas id="gcanvas" tabindex="0" aria-label="Atlas: your records, accounts, people and dates as one connected map. Use plus and minus to zoom, zero to fit."></canvas></div>
+  <aside class="at-inspect" id="inspect" aria-live="polite" hidden></aside>
+  <div class="at-legend" id="legend" aria-label="What the colours mean"></div>
+  <div class="at-tools">
+    <div class="at-find" id="at-find"><input class="input" id="gq" type="search" placeholder="Find" aria-label="Find a record on the map" tabindex="-1"><button class="icon-btn sm" id="gfind" type="button" aria-label="Find a record on the map" aria-expanded="false"><i data-i="search" data-s="15"></i></button></div>
+    <button class="icon-btn sm" id="lbl" type="button" aria-pressed="false" aria-label="Show every name" data-tip="Show every name">Aa</button>
+    <button class="icon-btn sm" id="z-in" type="button" aria-label="Zoom in"><i data-i="plus" data-s="16"></i></button><button class="icon-btn sm" id="z-out" type="button" aria-label="Zoom out"><i data-i="minus" data-s="16"></i></button><button class="icon-btn sm" id="z-fit" type="button" aria-label="Fit to screen"><i data-i="maximize" data-s="16"></i></button><button class="icon-btn sm" id="z-pause" type="button" aria-label="Pause layout"><i data-i="pause" data-s="16"></i></button>
+    <button class="btn sm ghost" id="add-node" type="button"><i data-i="plus" data-s="15"></i>Add item</button>
+  </div>
+</section>
+</main>
+<script src="/assets/js/boot.js" data-boot="app" data-load="icons,core,api,engine,data,charts,graph,actions,ai-explain,shell,pages/graph"></script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NEXUS: don’t leave your family searching</title>
+<meta name="description" content="NEXUS keeps your documents, accounts and trusted people in one vault, and opens the right parts to the right person when you can’t.">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website"><meta property="og:site_name" content="NEXUS"><meta property="og:title" content="NEXUS: don’t leave your family searching"><meta property="og:description" content="Your documents, accounts and trusted people in one vault, opened to the right person when you can’t.">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/landing.css">
+<script src="/assets/js/landing-early.js"></script>
+<noscript><style>#nav{opacity:1!important;pointer-events:auto!important}.ln span{transform:none!important}.sub,.cta,.coord,.meta{opacity:1!important}.mp span{opacity:1!important}.stage-wrap{display:none}.scene,#mani,#hero{height:auto!important}.stick{position:static!important;height:auto!important;padding-top:80px!important;padding-bottom:40px!important}.hero-in{min-height:100vh}.hl{position:static!important;padding-top:140px}.h1,.sub,.cta{position:static!important}</style></noscript>
+</head>
+<body class="landing">
+<a class="skip" href="#mani">Skip to the story</a>
+<div id="bg"></div><div id="grain"></div><canvas id="c" aria-hidden="true"></canvas>
+
+<nav id="nav" aria-label="Main"><div id="navbg"></div>
+  <a class="logo" href="/index.html" aria-label="NEXUS home"><svg viewBox="0 0 30 30" fill="none" aria-hidden="true"><circle cx="15" cy="15" r="11.5" stroke="#fff" stroke-width="2" stroke-dasharray="58 14" stroke-linecap="round" transform="rotate(-70 15 15)"/><circle cx="15" cy="15" r="3.2" fill="#ffb02e"/></svg>NEXUS</a>
+  <div class="nav-m">
+    <a class="hide-m" href="#sc-vault" data-go="sc-vault">Vault</a><a class="hide-m" href="#sc-atlas" data-go="sc-atlas">Atlas</a><a class="hide-m" href="#sc-emergency" data-go="sc-emergency">Emergency</a>
+    <a href="/login.html" id="n-in">Sign in</a><a class="pill w" href="/login.html?demo=owner" id="n-main">Open the demo</a>
+  </div>
+</nav>
+
+<main>
+<section id="hero" aria-label="NEXUS"><div class="stick hero-in">
+  <div class="hl" id="hl">
+    <h1 class="h1 disp"><span class="ln"><span>Don’t leave</span></span><span class="ln"><span>your family</span></span><span class="ln"><span>searching.</span></span></h1>
+    <p class="sub" id="sub">NEXUS keeps your documents, accounts and trusted people in one vault, and opens the right parts to the right person when you can’t.</p>
+    <div class="cta" id="cta1"><a class="pill w" href="/login.html?demo=owner" id="h-main">Try the demo</a><a class="pill g" href="#mani" data-go="mani">See how it works</a></div>
+  </div>
+  <div class="word" id="word" aria-hidden="true">NEXUS</div>
+  <div class="coord" id="coord" aria-hidden="true"></div>
+  <div class="meta" id="meta" aria-hidden="true"><span><b>7</b>kinds of record</span><span><b>5</b>bad days to rehearse</span><span><b>1</b>tap to turn a link off</span></div>
+  <div class="scrollh" id="scrollh" aria-hidden="true">Scroll<i></i></div>
+  <div id="tags" aria-hidden="true"></div>
+  <div class="you" id="you" aria-hidden="true"><svg class="rg" viewBox="0 0 30 30" fill="none"><circle cx="15" cy="15" r="11" stroke="#333" stroke-width="4"/><circle cx="15" cy="15" r="11" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="55 70" transform="rotate(-90 15 15)"/></svg><div><b>Ananya Rao</b><span>Continuity score 80</span></div></div>
+</div></section>
+
+<section id="mani"><div class="stick mani-in"><p class="mp disp" id="mp">Your life is spread across apps, folders and drawers. NEXUS gathers it in one place, links what depends on what, and opens the right parts to the right person when you can’t.</p></div></section>
+
+<section class="scene" id="sc-vault" aria-labelledby="t-vault"><div class="stick sc-in"><div class="tx"><div class="fn"><i></i>Vault</div><h2 class="disp" id="t-vault">Every record, filed the moment it arrives.</h2><p>Drop in a photo, a scan or a PDF. NEXUS reads it, files it under the right category and pulls out the dates and numbers that matter.</p><div class="aux"><ul class="steps"><li>Upload</li><li>Read</li><li>Classify</li><li>Extract</li><li>Link</li></ul></div></div><div class="stage-wrap" aria-hidden="true"><div class="stage"></div></div></div></section>
+
+<section class="scene" id="sc-atlas" aria-labelledby="t-atlas"><div class="stick sc-in"><div class="tx"><div class="fn"><i></i>Atlas</div><h2 class="disp" id="t-atlas">See what depends on what.</h2><p>Your documents, accounts, devices and people sit in one graph, so a lost phone shows you every login and backup that hangs on it.</p><div class="aux"></div></div><div class="stage-wrap" aria-hidden="true"><div class="stage"></div></div></div></section>
+
+<section class="scene" id="sc-people" aria-labelledby="t-people"><div class="stick sc-in"><div class="tx"><div class="fn"><i></i>Trusted contacts</div><h2 class="disp" id="t-people">Each person sees only what you’ve decided.</h2><p>Family, your doctor, your lawyer: every trusted contact gets a role. Their view is filtered on the server by fixed rules, never by the AI.</p><div class="aux"></div></div><div class="stage-wrap" aria-hidden="true"><div class="stage"></div></div></div></section>
+
+<section class="scene" id="sc-emergency" aria-labelledby="t-emergency"><div class="stick sc-in"><div class="tx"><div class="fn"><i></i>Emergency</div><h2 class="disp" id="t-emergency">When it happens, the checklist is already written.</h2><p>Declare a crisis, or let a trusted contact ask. Pre-approved people get wider access, and everyone follows the same live checklist.</p><div class="aux"></div></div><div class="stage-wrap" aria-hidden="true"><div class="stage"></div></div></div></section>
+
+<section class="scene" id="sc-checkin" aria-labelledby="t-checkin"><div class="stick sc-in"><div class="tx"><div class="fn"><i></i>Check-in switch</div><h2 class="disp" id="t-checkin">Miss a check-in and your people hear about it.</h2><p>Tap “I am OK” every so often. If you don’t, NEXUS reminds you first, then tells your family and emergency contacts. It only opens emergency access if you’ve chosen that.</p><div class="aux"></div></div><div class="stage-wrap" aria-hidden="true"><div class="stage"></div></div></div></section>
+
+<section class="scene" id="sc-letters" aria-labelledby="t-letters"><div class="stick sc-in"><div class="tx"><div class="fn"><i></i>Sealed letters</div><h2 class="disp" id="t-letters">Words that wait until they’re needed.</h2><p>Write to one trusted contact. The letter stays sealed and encrypted until the rule you chose is met: an emergency, a missed check-in, a date, or when you release it.</p><div class="aux"></div></div><div class="stage-wrap" aria-hidden="true"><div class="stage"></div></div></div></section>
+
+<section class="scene" id="sc-score" aria-labelledby="t-score"><div class="stick sc-in"><div class="tx"><div class="fn"><i></i>Find and score</div><h2 class="disp" id="t-score">Ask in plain language. Know where you stand.</h2><p>Answers come only from your own records, with the sources shown. The continuity score tells you what is missing and ranks the next actions by the points they add.</p><div class="aux"></div></div><div class="stage-wrap" aria-hidden="true"><div class="stage"></div></div></div></section>
+
+<section class="scene" id="sc-audit" aria-labelledby="t-audit"><div class="stick sc-in"><div class="tx"><div class="fn"><i></i>Audit trail</div><h2 class="disp" id="t-audit">A log nobody can quietly edit.</h2><p>Every action is chained to the one before it. Change an entry and verification names exactly which one broke, with what it said before and after.</p><div class="aux"></div></div><div class="stage-wrap" aria-hidden="true"><div class="stage"></div></div></div></section>
+
+<section id="stats" aria-labelledby="sh">
+  <h2 class="hd disp" id="sh">A vault you can open right now.</h2>
+  <div class="nums" id="nums">
+    <div class="nm"><b>7</b><span>kinds of record, sorted for you</span></div>
+    <div class="nm"><b>5</b><span>bad days you can rehearse</span></div>
+    <div class="nm"><b>1</b><span>tap to turn a share link off</span></div>
+    <div class="nm"><b>0</b><span>records opened by anyone you didn’t choose</span></div>
+  </div>
+</section>
+
+<section id="idx" aria-labelledby="ih">
+  <h2 class="hd disp" id="ih" style="margin-bottom:56px">And everything around it.</h2>
+  <div id="irows">
+    <div class="ir"><h3 class="disp">Calendar</h3><p>Every renewal and expiry in one month view, with reminders for Google, Apple and Outlook.</p><i class="ar"></i></div>
+    <div class="ir"><h3 class="disp">Share links</h3><p>A time-limited, view-only link for a bank or a hospital desk, with a passcode, an open limit and an instant off switch.</p><i class="ar"></i></div>
+    <div class="ir"><h3 class="disp">Emergency card</h3><p>A wallet card with a QR that opens a view-only page, behind a passcode, for 24 hours.</p><i class="ar"></i></div>
+    <div class="ir"><h3 class="disp">Nominee check</h3><p>See which bank, insurance and investment records have no nominee, and add one in a click.</p><i class="ar"></i></div>
+    <div class="ir"><h3 class="disp">Scenario drills</h3><p>Rehearse a lost phone or a stolen laptop without telling anyone.</p><i class="ar"></i></div>
+    <div class="ir"><h3 class="disp">Ask anything</h3><p id="ask-p">Press ⌘K and ask in plain words, like “When does my health insurance renew?”</p><i class="ar"></i></div>
+  </div>
+</section>
+
+<section id="cta" aria-labelledby="ct"><div class="cta-in" id="ctain">
+  <h2 class="disp" id="ct"><span class="ln"><span>Set it up</span></span><span class="ln"><span>before you need it.</span></span></h2>
+  <p id="ctap">Open the demo with sample data. One click, no sign-up.</p>
+  <div class="row" id="ctar"><a class="pill w" href="/login.html?demo=owner" id="c-main">Open the demo</a><a class="pill g" href="/register.html" id="c-reg">Create your vault</a></div>
+</div>
+<footer class="foot"><a class="logo" href="/index.html" style="font-size:15px" aria-label="NEXUS home"><svg viewBox="0 0 30 30" fill="none" style="width:24px;height:24px" aria-hidden="true"><circle cx="15" cy="15" r="11.5" stroke="#fff" stroke-width="2" stroke-dasharray="58 14" stroke-linecap="round" transform="rotate(-70 15 15)"/><circle cx="15" cy="15" r="3.2" fill="#ffb02e"/></svg>NEXUS</a><nav class="m" aria-label="Footer"><a href="#sc-vault" data-go="sc-vault">Vault</a><a href="#sc-atlas" data-go="sc-atlas">Atlas</a><a href="#sc-emergency" data-go="sc-emergency">Emergency</a><a href="/about.html">About</a><a href="/login.html" id="f-in">Sign in</a></nav><div id="f-note">Demo with sample data. Nothing here is real.</div></footer>
+</section>
+</main>
+
+<script src="/assets/js/boot.js" data-boot="auth" data-load="globe-dots,landing"></script>
+</body>
+</html>

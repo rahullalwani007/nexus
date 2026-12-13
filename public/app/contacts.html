@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Circle · NEXUS</title>
+<meta name="description" content="NEXUS digital continuity platform">
+<meta name="theme-color" content="#050505">
+<script src="/assets/js/theme-init.js"></script>
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/base.css">
+<link rel="stylesheet" href="/assets/css/app.css">
+<link rel="stylesheet" href="/assets/css/pages.css">
+</head>
+<body class="app" data-page="contacts" data-roles="owner" data-title="My Circle">
+<a class="skip" href="#view">Skip to content</a>
+<script src="/assets/js/shell-early.js"></script>
+<main id="view">
+<div class="page-head">
+  <div><h1>My Circle</h1><p id="ct-sub">The people you trust. They are contacted in the order shown.</p></div>
+  <div class="page-actions"><button class="btn primary" id="invite" type="button"><i data-i="plus" data-s="16"></i>Invite someone</button></div>
+</div>
+<div class="ct-people" id="ct-list" aria-label="People you trust"></div>
+<section class="ct-ai ax-card" id="ct-ai" aria-label="What each person can see" hidden></section>
+<section class="ct-detail" id="ct-detail" aria-live="polite"></section>
+</main>
+<script src="/assets/js/boot.js" data-boot="app" data-load="icons,core,api,engine,data,charts,graph,actions,letters,ai-explain,shell,pages/contacts"></script>
+</body>
+</html>

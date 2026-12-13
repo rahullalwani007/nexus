@@ -1,0 +1,348 @@
+{
+ "video": "set VIDEO=path, default /home/claude/nexus-prototype-v3/reference.mp4",
+ "viewport": [
+  1440,
+  900
+ ],
+ "note": "t = seconds into the v3 video. Every app page has one settled frame three seconds after it starts (past the 0.5 s entrance). page is the file under /app/, role is the demo persona to sign in as. A frame with an act is first put in that state by tools/vdiff/run.js (a drawer opened, a modal at its review step). A frame with \"public\": true is a page outside /app/ with nobody signed in; the landing frames also carry y, the scroll position the film had at that moment (its own scroll curve, measured on the prototype at 1440 x 900), and are drawn with the landing clock held at t.",
+ "frames": [
+  {
+   "id": "dashboard",
+   "t": 88.7,
+   "role": "owner",
+   "page": "dashboard.html"
+  },
+  {
+   "id": "vault",
+   "t": 107.7,
+   "role": "owner",
+   "page": "vault.html"
+  },
+  {
+   "id": "atlas",
+   "t": 154.2,
+   "role": "owner",
+   "page": "graph.html"
+  },
+  {
+   "id": "atlas-zoom",
+   "t": 156.4,
+   "page": "graph.html",
+   "role": "owner",
+   "act": "atlas-zoom"
+  },
+  {
+   "id": "atlas-health",
+   "t": 161.6,
+   "page": "graph.html",
+   "role": "owner",
+   "act": "atlas-health"
+  },
+  {
+   "id": "atlas-phone",
+   "t": 164.8,
+   "page": "graph.html",
+   "role": "owner",
+   "act": "atlas-phone"
+  },
+  {
+   "id": "atlas-type",
+   "t": 176.2,
+   "page": "graph.html",
+   "role": "owner",
+   "act": "atlas-type"
+  },
+  {
+   "id": "atlas-ask",
+   "t": 181.0,
+   "page": "graph.html",
+   "role": "owner",
+   "act": "atlas-ask"
+  },
+  {
+   "id": "calendar",
+   "t": 188.7,
+   "role": "owner",
+   "page": "calendar.html"
+  },
+  {
+   "id": "emergency",
+   "t": 198.2,
+   "role": "owner",
+   "page": "emergency.html"
+  },
+  {
+   "id": "emergency-active",
+   "t": 204.8,
+   "role": "owner",
+   "page": "emergency.html",
+   "act": "emergency-active"
+  },
+  {
+   "id": "emergency-resolved",
+   "t": 210.6,
+   "role": "owner",
+   "page": "emergency.html",
+   "act": "emergency-resolved"
+  },
+  {
+   "id": "simulator",
+   "t": 215.2,
+   "role": "owner",
+   "page": "simulator.html"
+  },
+  {
+   "id": "drills-off",
+   "t": 219.5,
+   "role": "owner",
+   "page": "simulator.html",
+   "act": "drills-off"
+  },
+  {
+   "id": "card",
+   "t": 226.2,
+   "role": "owner",
+   "page": "card.html",
+   "act": "card-linked"
+  },
+  {
+   "id": "contacts",
+   "t": 239.2,
+   "role": "owner",
+   "page": "contacts.html"
+  },
+  {
+   "id": "rules",
+   "t": 250.7,
+   "role": "owner",
+   "page": "policies.html"
+  },
+  {
+   "id": "links",
+   "t": 262.2,
+   "role": "owner",
+   "page": "links.html"
+  },
+  {
+   "id": "letters",
+   "t": 273.2,
+   "role": "owner",
+   "page": "letters.html"
+  },
+  {
+   "id": "settings",
+   "t": 285.2,
+   "role": "owner",
+   "page": "settings.html"
+  },
+  {
+   "id": "audit",
+   "t": 294.7,
+   "role": "owner",
+   "page": "audit.html"
+  },
+  {
+   "id": "shared",
+   "t": 305.7,
+   "role": "doctor",
+   "page": "shared.html",
+   "act": "doc-emergency"
+  },
+  {
+   "id": "shared-open",
+   "t": 310.8,
+   "role": "doctor",
+   "page": "shared.html",
+   "act": "doc-open"
+  },
+  {
+   "id": "admin",
+   "t": 315.7,
+   "role": "admin",
+   "page": "admin.html"
+  },
+  {
+   "id": "admin-off",
+   "t": 320.2,
+   "role": "admin",
+   "page": "admin.html",
+   "act": "admin-off"
+  },
+  {
+   "id": "vault-list",
+   "t": 120.2,
+   "role": "owner",
+   "page": "vault.html",
+   "act": "vault-list"
+  },
+  {
+   "id": "vault-drawer",
+   "t": 114.7,
+   "role": "owner",
+   "page": "vault.html",
+   "act": "vault-drawer"
+  },
+  {
+   "id": "vault-scan",
+   "t": 125.4,
+   "role": "owner",
+   "page": "vault.html",
+   "act": "vault-scan"
+  },
+  {
+   "id": "vault-review",
+   "t": 128.9,
+   "role": "owner",
+   "page": "vault.html",
+   "act": "vault-review"
+  },
+  {
+   "id": "links-created",
+   "t": 267.6,
+   "role": "owner",
+   "page": "links.html",
+   "act": "links-created"
+  },
+  {
+   "id": "contacts-reached",
+   "t": 241.9,
+   "role": "owner",
+   "page": "contacts.html",
+   "act": "contacts-reached"
+  },
+  {
+   "id": "letters-preview",
+   "t": 280.6,
+   "role": "owner",
+   "page": "letters.html",
+   "act": "letters-preview"
+  },
+  {
+   "id": "land-open",
+   "t": 1,
+   "public": true,
+   "page": "index.html",
+   "act": "landing",
+   "y": 0
+  },
+  {
+   "id": "land-globe",
+   "t": 3,
+   "public": true,
+   "page": "index.html",
+   "act": "landing",
+   "y": 0
+  },
+  {
+   "id": "land-hero",
+   "t": 9,
+   "public": true,
+   "page": "index.html",
+   "act": "landing",
+   "y": 0
+  },
+  {
+   "id": "land-sentence",
+   "t": 15.5,
+   "public": true,
+   "page": "index.html",
+   "act": "landing",
+   "y": 2140
+  },
+  {
+   "id": "land-vault",
+   "t": 23.7,
+   "public": true,
+   "page": "index.html",
+   "act": "landing",
+   "y": 4635
+  },
+  {
+   "id": "land-atlas",
+   "t": 29.6,
+   "public": true,
+   "page": "index.html",
+   "act": "landing",
+   "y": 6480
+  },
+  {
+   "id": "land-people",
+   "t": 35.5,
+   "public": true,
+   "page": "index.html",
+   "act": "landing",
+   "y": 8325
+  },
+  {
+   "id": "land-emergency",
+   "t": 41.4,
+   "public": true,
+   "page": "index.html",
+   "act": "landing",
+   "y": 10170
+  },
+  {
+   "id": "land-checkin",
+   "t": 47.3,
+   "public": true,
+   "page": "index.html",
+   "act": "landing",
+   "y": 12015
+  },
+  {
+   "id": "land-letters",
+   "t": 53.2,
+   "public": true,
+   "page": "index.html",
+   "act": "landing",
+   "y": 13860
+  },
+  {
+   "id": "land-score",
+   "t": 59.1,
+   "public": true,
+   "page": "index.html",
+   "act": "landing",
+   "y": 15705
+  },
+  {
+   "id": "land-audit",
+   "t": 65,
+   "public": true,
+   "page": "index.html",
+   "act": "landing",
+   "y": 17550
+  },
+  {
+   "id": "land-numbers",
+   "t": 70.5,
+   "public": true,
+   "page": "index.html",
+   "act": "landing",
+   "y": 18650
+  },
+  {
+   "id": "land-index",
+   "t": 73.5,
+   "public": true,
+   "page": "index.html",
+   "act": "landing",
+   "y": 19438
+  },
+  {
+   "id": "land-footer",
+   "t": 78.5,
+   "public": true,
+   "page": "index.html",
+   "act": "landing",
+   "y": 20548
+  },
+  {
+   "id": "login",
+   "t": 83.6,
+   "public": true,
+   "page": "login.html",
+   "act": "login-film"
+  }
+ ]
+}

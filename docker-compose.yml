@@ -1,0 +1,16 @@
+# docker compose up --build        then open http://localhost:3000
+services:
+  nexus:
+    build: .
+    ports: ["3000:3000"]
+    env_file:
+      - path: .env
+        required: false      # needs Docker Compose 2.24 or newer; delete these three lines on older versions
+    environment:
+      HOST: 0.0.0.0
+      DATA_DIR: /data
+      # In production over HTTPS set APP_URL (and the Google origin) to your real address.
+    volumes: [nexus-data:/data]
+    restart: unless-stopped
+volumes:
+  nexus-data:

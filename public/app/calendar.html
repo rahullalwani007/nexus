@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendar · NEXUS</title>
+<meta name="description" content="NEXUS digital continuity platform">
+<meta name="theme-color" content="#050505">
+<script src="/assets/js/theme-init.js"></script>
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/base.css">
+<link rel="stylesheet" href="/assets/css/app.css">
+<link rel="stylesheet" href="/assets/css/pages.css">
+</head>
+<body class="app" data-page="calendar" data-roles="owner" data-title="Calendar">
+<a class="skip" href="#view">Skip to content</a>
+<script src="/assets/js/shell-early.js"></script>
+<main id="view">
+<div class="page-head">
+  <div><h1>Calendar</h1><p>Every renewal and expiry, with reminders built in.</p></div>
+  <div class="page-actions"><button class="btn primary" id="cal-all" type="button" aria-haspopup="menu"><i data-i="calendar" data-s="16"></i>Add to calendar</button></div>
+</div>
+<div class="cal-layout">
+  <section class="cal" id="cal" aria-label="Month calendar"></section>
+  <aside class="cal-side enter" id="cal-side"><section class="cal-sec" id="cal-next" aria-label="Coming up"></section><section class="cal-sec" id="cal-day" aria-live="polite" hidden></section><section class="cal-sec cal-ai" id="cal-ai" aria-label="Explain my deadlines"></section></aside>
+</div>
+</main>
+<script src="/assets/js/boot.js" data-boot="app" data-load="icons,core,api,engine,data,charts,graph,actions,ai-explain,shell,pages/calendar"></script>
+</body>
+</html>

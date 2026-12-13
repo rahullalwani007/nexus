@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vault · NEXUS</title>
+<meta name="description" content="NEXUS digital continuity platform">
+<meta name="theme-color" content="#050505">
+<script src="/assets/js/theme-init.js"></script>
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/base.css">
+<link rel="stylesheet" href="/assets/css/app.css">
+<link rel="stylesheet" href="/assets/css/pages.css">
+</head>
+<body class="app" data-page="vault" data-roles="owner" data-title="Vault">
+<a class="skip" href="#view">Skip to content</a>
+<script src="/assets/js/shell-early.js"></script>
+<main id="view">
+<div class="page-head">
+  <div><h1>Vault</h1><p id="v-sub">Filed and linked automatically.</p></div>
+  <div class="page-actions">
+    <div class="vt" role="group" aria-label="View" data-v="grid"><i class="vt-pill" aria-hidden="true"></i><button id="v-grid" type="button" aria-pressed="true" aria-label="Card view" data-tip="Cards"><i data-i="grid" data-s="15"></i></button><button id="v-list" type="button" aria-pressed="false" aria-label="List view" data-tip="List"><i data-i="hash" data-s="15"></i></button></div>
+    <button class="btn primary" id="browse-btn" type="button"><i data-i="upload" data-s="16"></i>Upload</button>
+  </div>
+</div>
+<div class="vault-bar">
+  <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
+</div>
+<div id="docs"></div>
+<div class="dropzone" id="dropzone" aria-hidden="true"><div><b>Drop to add to your vault</b><span class="sub" id="dz-sub">PDF, PNG, JPG, WebP or text.</span></div></div>
+<input type="file" id="file-in" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.txt,.md,.csv,image/*,application/pdf,text/plain" hidden>
+</main>
+<script src="/assets/js/boot.js" data-boot="app" data-load="icons,core,api,engine,data,charts,graph,actions,viewer,upload,ai-explain,shell,pages/vault"></script>
+</body>
+</html>

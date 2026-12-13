@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Users · NEXUS</title>
+<meta name="description" content="NEXUS digital continuity platform">
+<meta name="theme-color" content="#050505">
+<script src="/assets/js/theme-init.js"></script>
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/base.css">
+<link rel="stylesheet" href="/assets/css/app.css">
+<link rel="stylesheet" href="/assets/css/pages.css">
+</head>
+<body class="app" data-page="users" data-roles="admin" data-title="Users">
+<a class="skip" href="#view">Skip to content</a>
+<script src="/assets/js/shell-early.js"></script>
+<main id="view">
+<div class="page-head">
+  <div><h1>Users</h1><p>Manage accounts and roles. You see how many documents someone holds, never their titles or files.</p></div>
+  <div class="page-actions"><button class="btn primary" id="us-invite"><i data-i="user-plus" data-s="18"></i>Invite a user</button></div>
+</div>
+<div class="note info" style="margin-bottom:16px"><i data-i="shield-check" data-s="17"></i><span>Administrators cannot open a user's Vault or graph. This is enforced by the access rules, not by hiding buttons.</span></div>
+<div class="chips" id="us-chips"></div>
+<div class="vault-bar"><div class="input-wrap"><i data-i="search" data-s="18"></i><input class="input" id="us-q" type="search" placeholder="Search name or email" aria-label="Search users"></div><select class="input" id="us-status" aria-label="Filter by status"><option value="all">Any status</option><option value="active">Active</option><option value="invited">Invited, not set up</option><option value="suspended">Suspended</option></select></div>
+<div class="card tbl-wrap"><table class="tbl us-tbl"><thead><tr><th>User</th><th>Role</th><th>Status</th><th class="num">Documents</th><th>Last active</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody id="us-body"></tbody></table></div>
+</main>
+<script src="/assets/js/boot.js" data-boot="app" data-load="icons,core,api,engine,data,charts,graph,actions,shell,pages/users"></script>
+</body>
+</html>

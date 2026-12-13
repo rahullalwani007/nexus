@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Access policies · NEXUS</title>
+<meta name="description" content="NEXUS digital continuity platform">
+<meta name="theme-color" content="#050505">
+<script src="/assets/js/theme-init.js"></script>
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/base.css">
+<link rel="stylesheet" href="/assets/css/app.css">
+<link rel="stylesheet" href="/assets/css/pages.css">
+</head>
+<body class="app" data-page="policies" data-roles="owner admin" data-title="My Circle">
+<a class="skip" href="#view">Skip to content</a>
+<script src="/assets/js/shell-early.js"></script>
+<main id="view">
+<div class="page-head">
+  <div><h1 id="po-h">My Circle</h1><p id="po-sub">Each role sees only the categories you allow.</p></div>
+  <div class="page-actions"><button class="btn ghost" id="po-prev" type="button" aria-expanded="false" aria-controls="mx-pv" hidden><i data-i="unlock" data-s="16"></i><span id="po-prev-t">Preview as Dr. Iyer</span></button><button class="btn ghost" id="po-reset-top" type="button" hidden><i data-i="refresh" data-s="17"></i>Reset to defaults</button></div>
+</div>
+<div class="mx-grid" id="mx-grid"><div class="mx-main" id="mx-main" aria-busy="true"></div><aside class="mx-pv" id="mx-pv" aria-live="polite" hidden></aside></div>
+</main>
+<script src="/assets/js/boot.js" data-boot="app" data-load="icons,core,api,engine,data,charts,graph,actions,shell,pages/policies"></script>
+</body>
+</html>
