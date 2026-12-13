@@ -46,9 +46,14 @@ body.auth .btn.ghost:hover { background: color-mix(in srgb, var(--ink) 6%, trans
 .g-slot { display: grid; gap: 8px; justify-items: stretch; min-height: 48px; }
 .g-slot .btn[disabled] { opacity: .6; }
 .g-slot .fine { margin: 0; font-size: 12.5px; color: var(--dm); text-align: center; line-height: 1.45; }
-/* Google button: no white box behind it, and centred */
+/* Google sign-in. The button people see is NEXUS's own (the same pill, colour and type as "Sign in"); Google's real button lies on top of it, invisible and stretched to the same size. */
 .g-slot iframe { color-scheme: light; }
-.g-slot > div:not(.fine) { justify-self: center; color-scheme: light; }
+.g-fake { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; height: 48px; border-radius: 99px; overflow: hidden; background: var(--btn-main); color: #0b0b0b; font: 600 14px var(--font-body); transition: background-color .18s; }
+[data-theme='light'] .g-fake { color: #fff; }
+.g-fake:hover { background: var(--btn-main-hover); }
+.g-fake:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+.g-fake .g-logo { flex: none; box-sizing: content-box; padding: 3px; border-radius: 50%; background: #fff; }
+.g-fake .g-hit { position: absolute; left: 0; top: 0; width: 400px; height: 44px; transform-origin: 0 0; opacity: .01; z-index: 2; }
 .auth-form .row-between { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13.5px; margin-top: 2px; }
 body.auth .link-btn { background: none; border: 0; padding: 0; font: inherit; color: var(--mt); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 body.auth .link-btn:hover { color: var(--ink); }
