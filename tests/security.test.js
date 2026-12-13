@@ -218,7 +218,7 @@ class Client {
     r = await bad.req('POST', '/api/contacts', 'x'.repeat(3 * 1024 * 1024)); ok(r.status === 413 || r.status === 400, 'a 3 MB JSON body is refused', r.status);
     r = await bad.req('POST', '/api/docs', crypto.randomBytes(16 * 1024 * 1024 + 10), { headers: { 'X-Filename': 'big.pdf', 'Content-Type': 'application/octet-stream' } }); ok(r.status === 413, 'a file over the limit is refused with 413', r.status);
     r = await upload(bad, 'run.exe', 'MZ\u0090\u0000fake'); ok(r.status === 400 || r.status === 415, 'an .exe upload is refused', r.status);
-    r = await upload(bad, 'a/../../../etc/passwd.txt', 'hello world passport'); ok(r.status === 200 || r.status === 400, 'a path-like file name is handled', r.status);
+    r = await upload(bad, 'a/../../../etc/passwd.txt', 'hello world notes'); ok(r.status === 200 || r.status === 400, 'a path-like file name is handled', r.status);
     const files = fs.readdirSync(path.join(dataDir, 'files')); ok(files.every((f) => !f.includes('..')), 'no file was written outside the files folder');
     r = await upload(bad, 'x'.repeat(400) + '.txt', 'long name'); ok(r.status === 200, 'a 400-character file name is accepted and keeps its extension', r.status); 
     r = await upload(bad, 'evil".txt\r\nX-Injected: 1', 'header injection'); ok(r.status === 415 || r.status === 400 || r.status === 200, 'header-injection file name is handled', r.status);

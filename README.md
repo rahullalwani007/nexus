@@ -6,7 +6,7 @@ Plain Node.js (built-in SQLite, **no npm packages**) and plain HTML, CSS and Jav
 
 ## Features
 
-- **Vault**: upload a PDF, scan or photo. NEXUS reads it locally, files it by type, finds the expiry date and reference number, and stores it encrypted (AES-256-GCM). Every upload is reviewed and approved by you, and every field can be corrected by hand.
+- **Vault**: upload a PDF, scan or photo. NEXUS reads it locally, files it by type, finds the expiry date and reference number, and stores it encrypted (AES-256-GCM). Every upload is reviewed and approved by you, and every field can be corrected by hand. The review also asks whose document it is (you, a trusted contact or someone else, suggested from the name on the card), warns before a second PAN, National ID, Passport or Driving licence for the same person is added (Replace existing or Keep both), and shows what the document will link to in Atlas.
 - **Atlas**: a map linking each document to the people, accounts, devices and deadlines it depends on, with a "simulate losing this" recovery plan.
 - **Continuity score**, calendar with `.ics` reminders, and nominee coverage.
 - **Trusted contacts** with roles: each person sees only what your rules allow, enforced by the server, never by the AI.
@@ -28,7 +28,7 @@ Open <http://localhost:3000>. The sign-in page has one-click demo buttons (passw
 
 | Demo account | Role |
 | --- | --- |
-| `ananya@nexus.demo` | owner, with 50 sample records |
+| `ananya@nexus.demo` | owner, with 26 sample records |
 | `karthik@nexus.demo`, `meera@nexus.demo` | family contacts |
 | `dr.iyer@nexus.demo` | doctor (sees only the medical file) |
 | `priya@nexus.demo` | second owner |
@@ -98,7 +98,7 @@ A `Dockerfile` (installs Tesseract and Poppler) and `docker-compose.yml` (keeps 
 ## Tests
 
 ```bash
-npm test          # 16 suites, 2,014 checks, about 5 minutes; no internet needed
+npm test          # 18 suites, 2,246 checks, about 5 minutes; no internet needed
 ```
 
 The suites start their own server on a throwaway data folder and use local stand-ins for Groq and Google. Reading tests use the real Tesseract and Poppler when installed (otherwise they are reported as skipped). The 158-check browser test (`npm run test:e2e`) and the screen sweeps in `tools/sweep/` need Playwright with Chromium (`npm install --no-save playwright`).

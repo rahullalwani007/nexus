@@ -19,7 +19,7 @@ const PEOPLE = [
 /* when someone last signed in, so the admin table has a believable week: [hours ago] */
 const LOGIN_AGO = { u_ananya: 1, u_karthik: 4, u_meera: 48, u_iyer: 240, u_admin: 0.02, u_priya: 72 };
 /* Raise this when the demo owner's sample data changes: an existing demo database is then re-seeded once, on the next start. */
-const DEMO_REV = 12;
+const DEMO_REV = 13;
 /* the second demo owner: a friend whose emergency contact is Karthik, so one trusted-contact login can switch between two vaults. Her data is separate from Ananya's and is never reseeded with it. */
 const PRIYA_REV = 1;
 const LINKED = { c_karthik: 'u_karthik', c_meera: 'u_meera', c_doc: 'u_iyer' };

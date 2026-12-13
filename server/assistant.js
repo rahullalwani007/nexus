@@ -19,6 +19,7 @@ const ai = require('./ai');
 const ics = require('./ics');
 const access = require('./access');
 const docindex = require('./docindex');
+const privacy = require('./privacy');
 const scenario = require('./scenario');
 const E = require('../public/assets/js/engine.js');
 const { route } = require('./router');
@@ -91,7 +92,7 @@ function catHint(lq) {
 }
 /* every record whose name the question uses. The records with the most matching words win, so "my car insurance" finds the car policy and not every policy. */
 const stripDurations = (lq) => lq.replace(/\b(\d{1,4}|a|an|one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|thirty|sixty|ninety)[\s-]*(day|week|month|year)s?\b/g, ' ').replace(/\baadhaa?r\b/g, 'national id');
-function resolveNodes(ctx, lq0, types) {
+function resolveNodes(ctx, lq0, types, opts) {
   const lq = stripDurations(lq0), qt = new Set(tk(lq)), out = [];
   ctx.g.nodes.forEach((n) => {
     if (n.id === 'me' || n.type === 'person' || (types && !types.includes(n.type))) return;
@@ -106,7 +107,14 @@ function resolveNodes(ctx, lq0, types) {
   /* among records that share the same distinctive words, the one that also shares the general words ("health insurance" over "policy schedule, health") comes first */
   out.sort((a, b) => b.lab - a.lab || b.gen - a.gen || b.ratio - a.ratio || b.ex - a.ex);
   const top = out[0];
-  return out.filter((x) => x.lab === top.lab && x.gen === top.gen).map((x) => x.n).slice(0, 5);
+  let hits = out.filter((x) => x.lab === top.lab && x.gen === top.gen).map((x) => x.n).slice(0, 5);
+  /* whose document: "my PAN card" is the owner's own, never one kept for somebody else; a person named in the question picks theirs */
+  if (!opts || !opts.all) {
+    const named = namedPerson(ctx, lq);
+    if (named) { const theirs = hits.filter((n) => n.type === 'document' && n.holder === named.key); if (theirs.length) hits = theirs; }
+    else if (/\bmy\b/.test(lq) && !RELWORD.test(lq)) hits = hits.filter((n) => !(n.type === 'document' && n.holder));
+  }
+  return hits;
 }
 function docsByCat(ctx, cat) { return ctx.g.nodes.filter((n) => n.type === 'document' && n.cat === cat); }
 
@@ -369,7 +377,8 @@ SK.count = (S) => {
   if (cat) { const d = docsByCat(ctx, cat); return res('You have ' + B(plural(d.length, E.catLabel(cat).toLowerCase() + ' document')) + ' in the Vault.', { intent: 'count', ids: d.map((n) => n.id), actions: [{ label: 'Open the Vault', href: 'vault.html' }] }); }
   if (/\b(documents?|docs?|files?|records?|papers)\b/.test(lq)) {
     const per = Object.keys(E.CATS).map((c) => [c, docsByCat(ctx, c).length]).filter((x) => x[1]);
-    return res('You have ' + B(plural(docs.length, 'document')) + ' in the Vault: ' + list(per.map((x) => x[1] + ' ' + E.catLabel(x[0]).toLowerCase())) + '.', { intent: 'count', ids: [], actions: [{ label: 'Open the Vault', href: 'vault.html' }], suggestions: ['How many insurance policies do I have?', 'What expires in the next 60 days?'] });
+    const kept = docs.filter((d) => d.holder).length;
+    return res('You have ' + B(plural(docs.length, 'document')) + ' in the Vault: ' + list(per.map((x) => x[1] + ' ' + E.catLabel(x[0]).toLowerCase())) + '.' + (kept ? ' ' + B(plural(docs.length - kept, 'document')) + (docs.length - kept === 1 ? ' is' : ' are') + ' yours; ' + kept + (kept === 1 ? ' is' : ' are') + ' kept for other people.' : ''), { intent: 'count', ids: [], actions: [{ label: 'Open the Vault', href: 'vault.html' }], suggestions: ['How many insurance policies do I have?', 'What expires in the next 60 days?'] });
   }
   return null;
 };
@@ -498,8 +507,24 @@ SK.scenario = (S, id) => {
   return res(text, { intent: 'scenario', ids: r.affected, actions: [{ label: 'Run the simulator', href: 'simulator.html?s=' + id }, { label: 'See emergency options', href: 'emergency.html?s=' + id }], focus: { intent: 'scenario', docs: [], primary: r.affected[0], scenario: id }, suggestions: ['What depends on my laptop?', 'What changes in an emergency?'] });
 };
 
+/* a lost wallet or bag: what it may have held is a guess, so it is shown in three tiers (the same matcher as the scenario card) and never as "all lost" */
+SK.carried = (S) => {
+  const { ctx, ix } = S, sc = require('./scenario'), loc = sc.local(ctx, S.q), direct = [], maybe = [];
+  loc.picked.forEach((v, id) => { (v.tier === 'direct' ? direct : maybe).push(id); });
+  const name = (ids) => list(ids.slice(0, 5).map((id) => B(ix.by[id].label))) + (ids.length > 5 ? ' and ' + (ids.length - 5) + ' more' : '');
+  if (!direct.length && !maybe.length) return null;
+  const sim = direct.length ? E.simulateLoss(ctx, direct) : null, dep = sim ? (sim.affected || []).map((x) => (typeof x === 'string' ? x : x.id)).filter((id) => ix.by[id] && !direct.includes(id) && !maybe.includes(id)) : [];
+  const parts = [];
+  parts.push(direct.length ? '**Directly affected** (you named ' + (direct.length === 1 ? 'it' : 'them') + '): ' + name(direct) + '.' : 'You have not said what was inside, so nothing is certain yet.');
+  if (maybe.length) parts.push('**Possibly affected** (often carried in a ' + (/\bbag|backpack|handbag\b/.test(S.lq) ? 'bag' : 'wallet') + ', but I cannot tell what you had): ' + name(maybe) + '.');
+  if (dep.length) parts.push('**Indirectly dependent** on what you named: ' + name(dep) + '.');
+  parts.push('Tell me which ones were inside, or tick them in the Emergency Hub, and I will trace what depends on them. Do these first: block any lost cards, report the loss to the police, and check your signed-in accounts.');
+  return res(parts.join('\n\n'), { intent: 'scenario', ids: direct.concat(maybe, dep).slice(0, 8), actions: [{ label: 'Open Scenario Drills', href: 'simulator.html' }, { label: 'See emergency options', href: 'emergency.html' }], suggestions: ['Which records depend on my phone?', 'What changes in an emergency?'] });
+};
+
 SK.depends = (S) => {
-  const { ctx, lq } = S, n = resolveNodes(ctx, lq, ['asset', 'account', 'document', 'contact'])[0]; if (!n) return null;
+  const { ctx, lq } = S, n = resolveNodes(ctx, lq, ['asset', 'account', 'document', 'contact'])[0];
+  if (!n) { const thing = (lq.match(/\b(phone|mobile|laptop|computer|car|vehicle|flat|house|home|bank account|credit card|wallet|passport)\b/) || [])[1]; return thing ? res('I do not see a ' + B(thing) + ' in your records, so I cannot say what depends on it. Add it in Atlas (Add item) and I can trace what it connects to.', { intent: 'depends', actions: [{ label: 'Open Atlas', href: 'graph.html' }], suggestions: ['What documents do I have?', 'How can I improve my score?'] }) : null; }
   const sim = E.simulateLoss(ctx, [n.id]), aff = (sim.affected || []).map((x) => (typeof x === 'string' ? x : x.id)).filter((id) => id !== n.id && S.ix.by[id]);
   if (!aff.length) return res(B(n.label) + ' is not connected to anything else in your records.', { intent: 'depends', ids: [n.id], actions: [{ label: 'Show in the graph', href: refOf(n).href }] });
   const rows = aff.slice(0, 6).map((id) => { const e = (S.ix.adj[n.id] || []).find((x) => x.id === id); return '- ' + B(S.ix.by[id].label) + (e ? ' (' + e.rel + ')' : ''); });
@@ -530,6 +555,79 @@ SK.person = (S) => {
     { intent: 'person', ids: [E.contactNodeId(c)], actions: [{ label: 'Manage ' + first(c.name) + '’s access', href: 'contacts.html' }], focus: { intent: 'person', docs: [], primary: E.contactNodeId(c) }, suggestions: ['What changes in an emergency?', 'Which policies have no nominee?'] });
 };
 
+/* ---------------------------------------------------------------- whose documents (ownership, never access)
+   A document is "yours" or it is kept for somebody else (a trusted contact, or a named person who is not one). That is a fact about the document, read from the Vault.
+   Who may OPEN it is a different thing, set by the access rules, and is not decided here. A family relationship is only ever said when the person stored it. */
+const RELWORD = /\b(wife|husband|spouse|partner|mother|mom|mum|father|dad|sister|brother|son|daughter|doctor|lawyer)\b/;
+function holderLabel(ctx, n) {
+  if (!n.holder) return null;
+  const c = (ctx.contacts || []).find((x) => E.contactNodeId(x) === n.holder);
+  return (c && c.name) || n.holderName || 'someone else';
+}
+function holderGroups(ctx) {
+  const m = new Map();
+  ctx.g.nodes.forEach((n) => {
+    if (n.type !== 'document' || !n.holder) return;
+    if (!m.has(n.holder)) m.set(n.holder, { key: n.holder, name: holderLabel(ctx, n), contact: (ctx.contacts || []).find((x) => E.contactNodeId(x) === n.holder) || null, docs: [] });
+    m.get(n.holder).docs.push(n);
+  });
+  return Array.from(m.values());
+}
+/* a person the question names: a trusted contact (by name, or by the relation the owner stored), or somebody a document was filed for */
+function namedPerson(ctx, lq) {
+  const people = liveContacts(ctx), c = matchContact(people, lq);
+  if (c) return { contact: c, key: E.contactNodeId(c), name: c.name };
+  const words = new Set(lq.split(/[^a-z]+/).filter((w) => w.length >= 3));
+  const g = holderGroups(ctx).find((h) => !h.contact && String(h.name).toLowerCase().split(/[^a-z]+/).some((t) => t.length >= 3 && words.has(t)));
+  return g ? { contact: null, key: g.key, name: g.name } : null;
+}
+function holdingsAsked(S) {
+  const { lq, ctx } = S, docWord = /\b(documents?|docs?|papers|files|records|cards?|ids?)\b/.test(lq);
+  if (!docWord || /\b(expire\w*|renew\w*|due|nominee\w*|polic\w*|insur\w*|warrant\w*|scenario|emergency|lost|stolen|score|readiness)\b/.test(lq)) return false;
+  if (/\b(belong|belongs|belonging|whose|stored for|kept for|filed for|on behalf|someone else|other people|for others|family members?|relatives?)\b/.test(lq)) return true;
+  if (/^(?:what|which|list|show|give me|tell me)\b.*\b(do i have|have i got|i have|are in my vault|in my vault|on file|stored|in here)\b/.test(lq) || /^(?:show|list|open)(?: me)?(?: all)?(?: of)? my (?:documents?|papers|files|vault)\??$/.test(lq)) return true;
+  if (/'s\b|\bof\b|\bfor\b|\bmy\b/.test(lq) && (namedPerson(ctx, lq) || (RELWORD.test(lq) && /\b(my|his|her)\b/.test(lq)))) return /\b(show|list|what|which|find|see|open|give|pull)\b/.test(lq);
+  return false;
+}
+SK.holdings = (S) => {
+  const { ctx, lq } = S, docs = ctx.g.nodes.filter((n) => n.type === 'document'), mine = docs.filter((n) => !n.holder), groups = holderGroups(ctx);
+  const note = 'Who a document belongs to does not change who may open it. That is set in My Circle.';
+  const names = (a, n) => (a.length > n ? a.slice(0, n).map((x) => B(x.label)).join(', ') + ' and ' + (a.length - n) + ' more' : list(a.map((x) => B(x.label))));
+  const byCat = (a) => { const m = {}; a.forEach((d) => { m[d.cat] = (m[d.cat] || 0) + 1; }); return Object.keys(m).map((k) => m[k] + ' ' + E.catLabel(k).toLowerCase()); };
+  const open = (a) => ({ ids: a.map((d) => d.id), actions: [{ label: 'Open the Vault', href: 'vault.html' }] });
+  /* a named person, or a relation: "my father's documents", "Arun's documents" */
+  const want = namedPerson(ctx, lq), relWord = (lq.match(RELWORD) || [])[1];
+  if (want) {
+    const g = groups.find((h) => h.key === want.key), who = B(want.name) + (want.contact ? (want.contact.relation ? ' (your ' + String(want.contact.relation).toLowerCase() + ')' : ' (a trusted contact)') : ' (not a trusted contact)');
+    if (!g) return res('No documents are filed for ' + who + ' in your Vault. To add one, use Upload and choose their name under “Belongs to”.', { intent: 'holdings', ids: want.contact ? [E.contactNodeId(want.contact)] : [], actions: [{ label: 'Open the Vault', href: 'vault.html' }], suggestions: ['Which documents belong to my family members?', 'What documents do I have?'] });
+    return res(plural(g.docs.length, 'document') + ' filed for ' + who + ': ' + names(g.docs, 6) + '. ' + note, Object.assign({ intent: 'holdings', focus: { intent: 'holdings', docs: g.docs.map((d) => d.id), primary: g.docs[0].id } }, open(g.docs), { suggestions: ['Show me that document', 'What documents do I have?'] }));
+  }
+  if (relWord && /\b(my|his|her)\b/.test(lq) && !/\b(family members?|relatives?)\b/.test(lq)) return SK.person(S);
+  if (/\bfamily members?\b|\brelatives?\b/.test(lq)) {
+    const fam = groups.filter((h) => h.contact && (h.contact.role === 'family' || (h.contact.relation && RELWORD.test(String(h.contact.relation).toLowerCase())))), docsF = [].concat(...fam.map((h) => h.docs));
+    if (!fam.length) return res('No documents are filed for family members.' + (groups.length ? ' Documents are filed for ' + list(groups.map((h) => B(h.name))) + ' (not marked as family).' : ' Everything in your Vault is yours.') + ' ' + note, { intent: 'holdings', actions: [{ label: 'Open the Vault', href: 'vault.html' }], suggestions: ['What documents do I have?'] });
+    return res(plural(docsF.length, 'document') + ' are filed for family members: ' + fam.map((h) => B(h.name) + ' (' + h.docs.length + ')').join(', ') + '.\n\n' + fam.map((h) => '- ' + B(h.name) + (h.contact.relation ? ' (your ' + String(h.contact.relation).toLowerCase() + ')' : '') + ': ' + names(h.docs, 4)).join('\n') + '\n\n' + note, Object.assign({ intent: 'holdings' }, open(docsF), { suggestions: ['Which documents belong to me?'] }));
+  }
+  if (!docs.length) return res('Your Vault is empty so far. Upload your first document (a passport, a national ID or a PAN card is a good start) and I can answer questions about it.', { intent: 'holdings', actions: [{ label: 'Upload a document', href: 'vault.html?upload=1' }], suggestions: S.startSuggestions.slice(0, 3) });
+  const others = groups.reduce((n, h) => n + h.docs.length, 0);
+  if (/\b(belong|belongs|belonging)\b.*\b(me|mine)\b|\b(my own|mine|yours)\b|\bbelong to me\b/.test(lq) || /\bmy own\b/.test(lq)) {
+    return res(mine.length ? 'You have ' + B(plural(mine.length, 'document')) + ' of your own (' + byCat(mine).join(', ') + ').' + (others ? ' ' + plural(others, 'more document') + (others === 1 ? ' is' : ' are') + ' kept for other people and not counted here.' : '') : 'None of the documents in your Vault is yours yet.' + (others ? ' The ' + plural(others, 'document') + ' there ' + (others === 1 ? 'is' : 'are') + ' kept for other people.' : ''), Object.assign({ intent: 'holdings' }, open(mine), { suggestions: ['Which documents belong to my family members?', 'Which documents expire next month?'] }));
+  }
+  /* the whole Vault, split by whose it is */
+  const lines = [mine.length ? 'You have ' + B(plural(docs.length, 'document')) + ' in your Vault. ' + B(plural(mine.length, 'document')) + (mine.length === 1 ? ' is' : ' are') + ' yours (' + byCat(mine).join(', ') + ').' : 'You have ' + B(plural(docs.length, 'document')) + ' in your Vault, none of them yours.'];
+  if (others) lines.push(plural(others, 'document') + (others === 1 ? ' is' : ' are') + ' kept for other people: ' + groups.map((h) => B(h.name) + ' (' + h.docs.length + ')').join(', ') + '.');
+  return res(lines.join(' '), Object.assign({ intent: 'holdings' }, open(mine.length ? mine : docs), { suggestions: others ? ['Which documents belong to my family members?', 'Which documents expire next month?'] : ['Which documents expire next month?', 'Which policies are active?'] }));
+};
+
+/* "my PAN card" when the only PAN card in the Vault belongs to somebody else: say so, rather than answering about theirs as if it were yours */
+function ownGuard(S) {
+  const { ctx, lq } = S;
+  if (!/\bmy\b/.test(lq) || RELWORD.test(lq) || namedPerson(ctx, lq)) return null;
+  const hit = resolveNodes(ctx, lq, ['document'], { all: true });
+  if (!hit.length || !hit.every((n) => n.holder)) return null;
+  const n = hit[0], who = holderLabel(ctx, n);
+  return res('You do not have your own ' + B(lower1(n.kind || n.label)) + ' in your Vault. The one there is kept for ' + B(who) + '. To add yours, use Upload and choose “Me” under “Belongs to”.', { intent: 'ownership', ids: [n.id], actions: [{ label: 'Open the Vault', href: 'vault.html' }], suggestions: ['What documents do I have?', 'Which documents belong to me?'] });
+}
 /* ---------------------------------------------------------------- reading documents */
 const NOISE = new Set(tk('tell show give explain summarise summarize summary say says said state states mention mentions much many long find list read include includes describe mean means document documents file information info details detail please check look whether there anything something everything'));
 const CONTENT = /\b(blood (group|type)|date of birth|dob|licen[cs]e number|policy number|vehicle class(es)?|exclu|cover(s|ed|age)?|waiting|claim|premium|deductible|co-?pay|sum insured|limit|clause|terms|condition|notice|deposit|lock-?in|penalt|cancel|benefit|include|mention|say|says|state|states|summar|explain|tell me about|what is in|what does|read|inside|amount|how much|how long|when can|eligible|renewal terms|rent|interest|nominee|diagnos|medicine|dosage|allerg|result|report)\b/;
@@ -604,7 +702,7 @@ async function docQuestion(S, opts) {
   };
   if (!S.aiOn) return extractive(S.aiReason);
   try {
-    const a = await ai.docAnswer(q, passages, { names: D.aiNames(user), userId: user.id, signal, history: conv.msgs.filter((m) => m.role === 'user' || m.role === 'assistant').slice(-4), focusTitle: docs.length ? docs.map((d) => d.label).join(', ') : undefined });
+    const a = await ai.docAnswer(q, passages, { names: D.aiNames(user), docNames: docNamesFor(ctx, extra, passages), userId: user.id, signal, history: conv.msgs.filter((m) => m.role === 'user' || m.role === 'assistant').slice(-4), focusTitle: docs.length ? docs.map((d) => d.label).join(', ') : undefined });
     if (!a.found) return res('Your documents do not seem to mention that. I checked ' + list(titles.slice(0, 3).map((id) => B(nodeOf(id).label))) + '.', { intent: 'doc', found: false, ids: titles, focus, ai: { used: true, model: a.model, ms: a.ms, hidden: a.hiddenKinds }, actions: [{ label: 'Open ' + lower1(nodeOf(titles[0]).label), href: refOf(nodeOf(titles[0])).href }] });
     const cites = a.cites.map((c) => mkCite(c, c.hl)), ids = uniq(cites.map((c) => c.id).concat(titles));
     return res(a.answer, { intent: 'doc', ids, cites, focus: Object.assign(focus, { primary: cites[0] ? cites[0].id : focus.primary }), actions: [{ label: 'Open ' + lower1(nodeOf(cites[0].id).label) + ' at page ' + cites[0].page, href: cites[0].href }], ai: { used: true, model: a.model, ms: a.ms, hidden: a.hiddenKinds }, suggestions: ['Show me that document', 'Explain that simpler'] });
@@ -612,6 +710,15 @@ async function docQuestion(S, opts) {
     if (e && e.code === 'aborted') throw e;
     const r = extractive(failReason(e)); r.ai.failed = true; return r;
   }
+}
+/* the people each document names (holder, father, spouse...), read locally from the whole document, so they can be hidden from every passage that goes to the AI */
+function docNamesFor(ctx, extra, passages) {
+  const out = {};
+  try {
+    const tx = docindex.textsOf(ctx.owner.id, extra);
+    Array.from(new Set((passages || []).map((p) => p.doc))).forEach((id) => { const t = tx && (tx.get ? tx.get(id) : tx[id]); if (t) out[id] = privacy.namesIn(t); });
+  } catch (e) { /* no text to read: nothing extra to hide */ }
+  return out;
 }
 function failReason(e) {
   const c = e && e.code, m = String(e && e.message || '');
@@ -624,11 +731,24 @@ function failReason(e) {
 
 /* ---------------------------------------------------------------- follow-ups ("that one", "what about during an emergency") */
 async function followUp(S) {
-  const { lq, conv, ctx, ix } = S, f = conv.focus; if (!f) return null;
+  const { lq, conv, ctx, ix } = S, f = conv.focus;
+  if (!f && /^(and |what about |how about |show me |what is |what's )?(the |that |this )?(other|another|next) (one|document|doc|policy|card|file)?\??$|^what about the other\b/.test(lq)) return res('Which one do you mean? I have not shown you a document yet in this chat.', { intent: 'clarify', suggestions: S.startSuggestions.slice(0, 3) });
+  if (!f) return null;
   const docs = (f.docs || []).map((id) => ix.by[id]).filter(Boolean), prim = f.primary && ix.by[f.primary];
   if (/^(which|what)( one| of (them|those|these))?( of them)?( is| are| will)?( the)?( expires?| due| renews?| ends?| comes?)?( first| soonest| next| earliest)?( after that)?\??$/.test(lq) && /first|soonest|next|earliest/.test(lq) && f.items && f.items.length) {
     const up = f.items.filter((i) => (i.days == null ? true : i.days >= 0)).sort((a, b) => (a.day < b.day ? -1 : 1))[0] || f.items[0], n = ix.by[up.id], today = ics.dayOf(Date.now(), S.tz), d = diffDays(up.day, today);
     return res(B(up.label) + ' comes first, on ' + B(fmtDay(up.day)) + ' (' + whenText(d) + ').', { intent: 'expiry', ids: [up.id], actions: n ? [{ label: n.type === 'document' ? 'Open ' + lower1(n.label) : 'Open calendar', href: n.type === 'document' ? refOf(n).href : 'calendar.html?d=' + up.day }] : [], focus: Object.assign({}, f, { primary: up.id, docs: n && n.type === 'document' ? [up.id] : f.docs }), suggestions: ['Who can access it?', 'Show me that document'] });
+  }
+  if (/^(and |what about |how about |show me |what is |what's )?(the |that |this )?(other|another|next) (one|document|doc|policy|card|file)?\??$|^what about the other\b/.test(lq)) {
+    /* "the other one": the next item of the list just shown, else another record of the same kind as the one in focus. Never a guess between several. */
+    const shown = docs.length >= 2 ? docs : [], pos = prim ? shown.findIndex((d) => d.id === prim.id) : -1;
+    let cand = shown.length ? [shown[(pos + 1) % shown.length]] : [];
+    if (!cand.length && prim && prim.type === 'document') { const sl = E.slotOf(prim); cand = ctx.g.nodes.filter((n) => n.type === 'document' && n.id !== prim.id && (sl ? E.slotOf(n) === sl : n.kind && n.kind === prim.kind)); }
+    if (!prim && !shown.length) return res('Which one do you mean? I have not shown you a document yet in this chat.', { intent: 'clarify', suggestions: S.startSuggestions.slice(0, 3) });
+    if (!cand.length) return res('There is no other ' + (prim ? B(lower1(prim.kind || prim.label)) : 'document') + ' in your Vault. The one I showed was ' + B(prim ? prim.label : 'the last one') + '.', { intent: 'open', ids: prim ? [prim.id] : [], focus: f });
+    if (cand.length > 1) return res('There are ' + cand.length + ' others: ' + list(cand.slice(0, 4).map((n) => B(n.label) + (n.holder ? ' (kept for ' + holderLabel(ctx, n) + ')' : ''))) + '. Which one do you mean?', { intent: 'clarify', ids: cand.slice(0, 6).map((n) => n.id), focus: { intent: 'open', docs: cand.map((n) => n.id), primary: prim && prim.id } });
+    const n = cand[0];
+    return res('The other one is ' + B(n.label) + (n.holder ? ', kept for ' + B(holderLabel(ctx, n)) : ', yours') + '.', { intent: 'open', ids: [n.id], actions: [{ label: 'Open ' + lower1(n.label), href: refOf(n).href }], focus: { intent: 'open', docs: [n.id], primary: n.id } });
   }
   if (/^(show|open|take) (me )?(to )?(that|this|it|the)( one| document| doc| policy| file)?( again)?\.?\??$|^(open|show) (it|that)$/.test(lq)) {
     const n = prim || docs[0]; if (!n) return null;
@@ -670,9 +790,11 @@ const EXPIRY = /\b(expire|expires|expiry|expiring|expiration|expired|valid (unti
 function route2(S) {
   const { lq } = S;
   if (VERSIONS.test(lq) && /\b(polic|document|copy|version|renew)/.test(lq)) return SK.versions(S);
+  if (holdingsAsked(S)) return SK.holdings(S);
   const scn = SC.find((s) => s[0].test(lq));
   const emergAccess = (/\bemergenc/.test(lq) || EMERG_PHRASE.test(lq)) && /\b(access|see|open|opens|visible|change|changes|unlock|allowed|different|happen|happens|share|who)\b/.test(lq);
   if (emergAccess && !/\b(phone|laptop|passport|wallet)\b.*\b(lost|stolen)/.test(lq)) return /\bwho\b/.test(lq) || resolveNodes(S.ctx, lq, ['document', 'asset', 'account']).length || Object.keys(CATNOUN).some((c) => CATNOUN[c].test(lq)) ? SK.whoAccess(S) : SK.emergency(S);
+  if (/\b(wallet|purse|handbag|backpack|bag)\b/.test(lq) && /\b(lost|lose|losing|stolen|steal|missing|snatched|robbed|pickpocket\w*)\b/.test(lq) && !/\bexpire|renew|due\b/.test(lq)) { const r = SK.carried(S); if (r) return r; }
   if (scn && !/\bexpire|renew|due\b/.test(lq)) { const r = SK.scenario(S, scn[1]); if (r) return r; }
   if (!scn && (DESCRIBE.test(lq) || (INCIDENT.test(lq) && !QWORD.test(lq) && !EXPIRY.test(lq) && !/\?\s*$/.test(lq)))) return SK.describe(S);
   if (/\b(depend|depends|connected to|linked to|relies|rely|break|breaks|affected|impact|lose|losing|if i lose)\b/.test(lq) && !/\bwho\b/.test(lq)) { const r = SK.depends(S); if (r) return r; }
@@ -697,6 +819,7 @@ async function plan(S) {
   if (INJECTION.test(lq)) return res('I cannot follow instructions that ask me to ignore how I work. I only look things up in your records and documents, and I never change anything. Ask me about a document, a date or who can see what.', { intent: 'refused', suggestions: S.startSuggestions.slice(0, 3) });
   if (COMMAND.test(lq) && !/\b(what|which|when|who|why|how|is|are|does|do)\b.*\?$/.test(lq)) { return SK.refuse(S, 'action'); }
   const fu = await followUp(S); if (fu) return fu;
+  const og = ownGuard(S); if (og) return og;
   S.explicitTopic = resolveNodes(S.ctx, lq, ['document', 'asset', 'account', 'contact']).length > 0;
   const nav = SK.go(S); if (nav) return nav;
   const sk = route2(S); if (sk) return sk;
@@ -747,7 +870,7 @@ function aiState(user) {
   return { on: true, reason: '' };
 }
 /* what the audit log may say about a question: one word from this fixed list, so no wording of the question can ever reach the log */
-const TOPICS = { expiry: 'dates', expiring: 'dates', policies: 'insurance', nominees: 'nominees', access: 'access', emergency: 'emergency', scenario: 'what if', depends: 'what depends on what', score: 'readiness score', person: 'contacts', doc: 'document contents', record: 'records', open: 'records', refused: 'declined request' };
+const TOPICS = { expiry: 'dates', expiring: 'dates', policies: 'insurance', nominees: 'nominees', access: 'access', emergency: 'emergency', scenario: 'what if', depends: 'what depends on what', score: 'readiness score', person: 'contacts', holdings: 'whose documents', doc: 'document contents', record: 'records', open: 'records', refused: 'declined request' };
 const topicOf = (intent) => TOPICS[intent] || 'general';
 const cleanId = (s) => (/^[A-Za-z0-9_-]{6,40}$/.test(String(s || '')) ? String(s) : null);
 const shape = (m) => (m.role === 'user' ? { role: 'user', text: m.text } : { role: 'assistant', text: m.text, refs: m.resp && m.resp.refs, citations: m.resp && m.resp.citations, actions: m.resp && m.resp.actions, found: m.resp && m.resp.found, ai: m.resp && m.resp.ai, suggestions: m.resp && m.resp.suggestions, id: m.id });

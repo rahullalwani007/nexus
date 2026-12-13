@@ -10,7 +10,9 @@
     var days = NX.daysUntil(d.expires);
     return '<span class="badge ' + NX.dueTone(days) + '">' + (days < 0 ? NX.dueText(days) : 'Expires ' + NX.dueText(days).replace(/^In /, 'in ')) + '</span>';
   }
-  function how(d) {
+  function forWho(d) { return d.holderName ? '<span class="badge muted" data-tip="This document belongs to ' + NX.esc(d.holderName) + '">For ' + NX.esc(String(d.holderName).split(/\s+/)[0]) + '</span>' : ''; }
+  function how(d) { return forWho(d) + how0(d); }
+  function how0(d) {
     if (d.sample) return '<span class="badge muted" data-tip="Sample record">Sample</span>';
     var ai = d.via === 'AI', you = d.via === 'you', tip = you ? 'You chose this type' : ai ? 'Suggested by the AI model, which saw a short excerpt with personal details hidden' : d.how === 'none' ? 'The built-in rules could not tell what this is' : 'Built-in rules read the name and text on this device';
     return '<span class="badge ' + (you ? 'ok' : ai ? 'ai' : 'muted') + '" data-tip="' + tip + '">' + I(ai ? 'sparkles' : 'check', 12) + NX.engine.howText(d) + '</span>';

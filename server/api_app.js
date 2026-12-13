@@ -149,6 +149,38 @@ module.exports = function register() {
     U.metrics.counts.uploads++;
   }
 
+  /* who a document belongs to, as the review sent it: nothing for the account owner, a trusted contact by node id, or a typed name. Checked before anything is written.
+     Ownership says nothing about who may open the document: that stays with the access settings. */
+  function holderFrom(b, ctx) {
+    const h = b && b.holder; if (!h || typeof h !== 'object' || !h.type || h.type === 'me') return { type: 'me' };
+    if (h.type === 'contact') {
+      const ct = ctx.contacts.find((x) => x.status !== 'revoked' && x.status !== 'expired' && E.contactNodeId(x) === String(h.id));
+      if (!ct) throw U.bad('Choose one of your trusted contacts.'); return { type: 'contact', id: E.contactNodeId(ct), name: ct.name };
+    }
+    if (h.type === 'other') { const name = U.clean(h.name, 60); if (!/[A-Za-z]{2}/.test(name)) throw U.bad('Enter the name of the person this belongs to.'); return { type: 'other', name }; }
+    throw U.bad('Choose who this belongs to.');
+  }
+  const kindWord = (info) => info.kind || 'document';
+  /* the held file becomes the record's file. The new file gets its own name and the database change is one step, so the old encrypted file is only removed
+     once the new one is saved: if anything fails the old record, its file and its links are exactly as they were. */
+  function commitHeld(c, p, nodeId, ws, now, oldRow, unshare) {
+    let off = [];
+    preview.dropCache(p.doc);
+    const dir = path.dirname(p.doc.path), fpath = path.join(dir, nodeId + (oldRow ? '.' + now.toString(36) : '') + '.bin');
+    fs.renameSync(p.doc.path, fpath);
+    try {
+      db.tx(() => {
+        db.run('DELETE FROM docs WHERE owner_id=? AND id=?', c.user.id, nodeId);
+        db.run('UPDATE docs SET id=?, path=?, created=? WHERE owner_id=? AND id=?', nodeId, fpath, now, c.user.id, p.row.id);
+        db.run('DELETE FROM pending WHERE id=?', p.row.id);
+        if (unshare) off = D.unshareDocs(c.user.id, [nodeId]); /* in the same step: if anything fails, no link is touched */
+        D.saveWs(c.user.id, ws);
+      });
+    } catch (e) { try { fs.renameSync(fpath, p.doc.path); } catch (x) { /* the held copy stays where it is */ } throw e; }
+    if (oldRow && oldRow.path && oldRow.path !== fpath) { try { fs.unlinkSync(oldRow.path); } catch (e) { /* already gone */ } preview.dropCache(oldRow); }
+    return off;
+  }
+
   route('POST', '/api/docs', ['owner'], async (c) => {
     const { name, buf, mime } = await takeUpload(c);
     /* from here the handler reads the graph, waits on OCR and the AI, then writes it back, so uploads for one owner run one at a time */
@@ -159,18 +191,32 @@ module.exports = function register() {
 
     const ws = needOwnerWs(c), ctx0 = D.ctxOf(c.user), before = E.score(ctx0.g, ctx0.contacts, ws.have).score, now = Date.now();
     const rf = await readFile(c, buf, name, mime, now), info = rf.info, x = rf.x, used = rf.used;
-    const res = E.addDocument(ws, Object.assign({}, info, { expires: rf.expires, issued: rf.issued, number: rf.number, pages: rf.pages, kb: Math.max(1, Math.round(buf.length / 1024)), via: used }), now);
+    /* No review screen here, so nothing is decided for the person: a document in someone else's name, or one that would double up a current PAN / National ID /
+       Passport / Driving licence, is not filed. The upload review asks who it belongs to and whether to replace or keep both. A sample record is only a placeholder, so it is filled. */
+    const guess = E.suggestHolder(x.text, info.slot, c.user.name, ctx0.contacts); /* 'unknown' (no readable name) is filed as the owner's here, and flagged: this path has no review screen */
+    if (guess.type !== 'me' && guess.type !== 'unknown') throw new U.HttpError(409, 'This looks like ' + (guess.name || guess.docName) + '’s ' + (info.kind || 'document') + ', not yours. Use Upload to choose who it belongs to.', { code: 'owner' });
+    const same = E.findSame(ctx0.g.nodes, { slot: info.slot, holder: null, number: rf.number });
+    if (same && !same.sample) throw new U.HttpError(409, 'You already have a ' + kindWord(info) + ' in your Vault. Use Upload to replace it or keep both.', { code: 'duplicate', id: same.node.id });
+    const detail = { expires: rf.expires, issued: rf.issued, number: rf.number, pages: rf.pages, kb: Math.max(1, Math.round(buf.length / 1024)), via: used };
+    const res = same ? E.fillDocument(ws, same.node.id, Object.assign({}, info, detail), now, ctx0.g.nodes) : E.addDocument(ws, Object.assign({}, info, detail), now, ctx0.g.nodes);
+    if (same) setExpiry(ws, res.node, rf.expires || null);
     res.node.hasFile = true;
     // the encrypted file and its extracted text live outside the graph
     const fpath = writeFile(c.user.id, res.node.id, buf);
-    db.run('DELETE FROM docs WHERE owner_id=? AND id=?', c.user.id, res.node.id);
-    db.run('INSERT INTO docs(id,owner_id,filename,mime,size,path,sha256,text,ocr,created) VALUES(?,?,?,?,?,?,?,?,?,?)', res.node.id, c.user.id, name, mime, buf.length, fpath, sha, x.text ? U.encText(x.text) : null, x.method, now);
+    let unshared = [];
+    db.tx(() => {
+      db.run('DELETE FROM docs WHERE owner_id=? AND id=?', c.user.id, res.node.id);
+      db.run('INSERT INTO docs(id,owner_id,filename,mime,size,path,sha256,text,ocr,created) VALUES(?,?,?,?,?,?,?,?,?,?)', res.node.id, c.user.id, name, mime, buf.length, fpath, sha, x.text ? U.encText(x.text) : null, x.method, now);
+      if (same) unshared = D.unshareDocs(c.user.id, [res.node.id]); /* a link that showed the sample record does not show the real file */
+      D.saveWs(c.user.id, ws);
+    });
+    unshared.forEach((u) => D.log(c.user.id, c.user.name, 'link.docs.removed', u.label + (u.revoked ? ' (turned off: nothing left to show)' : '') + ': “' + res.node.label + '” was filled with a real file'));
     /* text files and PDFs without a renderer have no page picture: say so, so the Vault does not ask for one */
-    try { const pv = await preview.describe(c.user.id, res.node, c.user.name); if (pv.kind !== 'pages' && pv.kind !== 'image') res.node.noThumb = true; } catch (e) { res.node.noThumb = true; }
-    D.saveWs(c.user.id, ws); D.snapshotScore(c.user, 'Uploaded ' + res.node.label); docindex.invalidate(c.user.id);
+    try { const pv = await preview.describe(c.user.id, res.node, c.user.name); if (pv.kind !== 'pages' && pv.kind !== 'image') { res.node.noThumb = true; D.saveWs(c.user.id, ws); } } catch (e) { res.node.noThumb = true; D.saveWs(c.user.id, ws); }
+    D.snapshotScore(c.user, 'Uploaded ' + res.node.label); docindex.invalidate(c.user.id);
     const ctx1 = D.ctxOf(c.user), after = E.score(ctx1.g, ctx1.contacts, ws.have).score;
     logUpload(c, res.node, info, used, res.links, before, after);
-    return Object.assign(snap(c.user), { doc: res.node, added: res.added, links: res.links, before, after, ingest: { read: x.method, readLabel: x.label, readNote: x.note, classifier: used, model: rf.model, aiError: rf.aiError, via: rf.via, kind: info.kind, how: info.how, expires: !!rf.expires, textChars: x.text.length } });
+    return Object.assign(snap(c.user), { unshared, ownerAssumed: guess.type === 'unknown', doc: res.node, added: res.added, links: res.links, before, after, ingest: { read: x.method, readLabel: x.label, readNote: x.note, classifier: used, model: rf.model, aiError: rf.aiError, via: rf.via, kind: info.kind, how: info.how, expires: !!rf.expires, textChars: x.text.length } });
     });
   });
 
@@ -216,10 +262,12 @@ module.exports = function register() {
         }
       } else located = false;
       const canNominee = E.canHaveNominee({ type: 'document', cat: info.cat });
+      /* a suggestion read from the document's own text on this computer (never sent to the AI): the person can change it in the review */
+      const holder = E.suggestHolder(x.text, info.slot, c.user.name, D.ctxOf(c.user).contacts);
       return {
         id, name, mime, kb, pages: rf.pages, preview: { kind: pv.kind, pages: pv.pages }, read: x.method, readLabel: x.label, readNote: x.note, via: rf.via, textChars: x.text.length, classifier: rf.used, model: rf.model, aiError: rf.aiError,
         label: info.label, cat: info.cat, kind: info.kind, how: info.how, hidden: rf.hidden, number: rf.number || '', expires: rf.expires ? String(rf.expires).slice(0, 10) : null,
-        dates: dates.map((d) => ({ iso: String(d.iso).slice(0, 10), raw: d.raw })), boxes: located ? boxes : null, canNominee
+        dates: dates.map((d) => ({ iso: String(d.iso).slice(0, 10), raw: d.raw })), boxes: located ? boxes : null, canNominee, holder
       };
     });
   });
@@ -245,22 +293,33 @@ module.exports = function register() {
       /* a nominee is one of the owner's trusted contacts, checked before anything is written */
       let nominee = null;
       if (b.nominee) { const ct = ctx0.contacts.find((x) => x.status !== 'revoked' && E.contactNodeId(x) === b.nominee); if (!ct) throw U.bad('Choose one of your trusted contacts.'); nominee = b.nominee; }
-      const res = E.addDocument(ws, Object.assign({}, info, { via }), now); res.node.hasFile = true;
+      /* who it belongs to, and whether this person already has a current document of the same kind (PAN, National ID, Passport, Driving licence) */
+      const holder = holderFrom(b, ctx0), same = E.findSame(ctx0.g.nodes, { slot: info.slot, holder, number });
+      let mode = 'new';
+      if (same) {
+        if (b.mode === 'keep') mode = 'keep';
+        else if (same.sample) mode = 'fill'; /* a sample record is only a placeholder: the file fills it and its links stay */
+        else if (b.mode === 'replace') mode = 'replace';
+        else throw new U.HttpError(409, 'You already have a ' + kindWord(info) + ' in your Vault. Choose Replace existing or Keep both.', { code: 'choose', id: same.node.id });
+      }
+      let res, oldRow = null;
+      if (mode === 'fill' || mode === 'replace') {
+        const nid = same.node.id; if (mode === 'replace') oldRow = db.get('SELECT * FROM docs WHERE owner_id=? AND id=?', c.user.id, nid) || null;
+        res = E.fillDocument(ws, nid, Object.assign({}, info, { via }), now, ctx0.g.nodes); setExpiry(ws, res.node, expires || null);
+        if (nominee) ws.edges = ws.edges.filter((e) => !(e.rel === 'nominee' && e.a === nid));
+      } else res = E.addDocument(ws, Object.assign({}, info, { via, holder }), now, ctx0.g.nodes);
+      res.node.hasFile = true;
       if (nominee && E.canHaveNominee(res.node)) ws.edges.push({ a: res.node.id, b: nominee, rel: 'nominee' });
-      /* the held file becomes the record's file */
-      preview.dropCache(p.doc);
-      const dir = path.dirname(p.doc.path), fpath = path.join(dir, res.node.id + '.bin');
-      db.run('DELETE FROM docs WHERE owner_id=? AND id=?', c.user.id, res.node.id);
-      fs.renameSync(p.doc.path, fpath);
-      db.run('UPDATE docs SET id=?, path=?, created=? WHERE owner_id=? AND id=?', res.node.id, fpath, now, c.user.id, p.row.id);
-      db.run('DELETE FROM pending WHERE id=?', p.row.id);
-      try { const pv = await preview.describe(c.user.id, res.node, c.user.name); if (pv.kind !== 'pages' && pv.kind !== 'image') res.node.noThumb = true; } catch (e) { res.node.noThumb = true; }
-      D.saveWs(c.user.id, ws); D.snapshotScore(c.user, 'Uploaded ' + res.node.label); docindex.invalidate(c.user.id);
+      const unshared = commitHeld(c, p, res.node.id, ws, now, oldRow, mode === 'fill' || mode === 'replace');
+      unshared.forEach((u) => D.log(c.user.id, c.user.name, 'link.docs.removed', u.label + (u.revoked ? ' (turned off: nothing left to show)' : '') + ': “' + res.node.label + '” was replaced'));
+      try { const pv = await preview.describe(c.user.id, res.node, c.user.name); if (pv.kind !== 'pages' && pv.kind !== 'image') { res.node.noThumb = true; D.saveWs(c.user.id, ws); } } catch (e) { res.node.noThumb = true; D.saveWs(c.user.id, ws); }
+      D.snapshotScore(c.user, (mode === 'replace' ? 'Replaced ' : 'Uploaded ') + res.node.label); docindex.invalidate(c.user.id);
       const ctx1 = D.ctxOf(c.user), after = E.score(ctx1.g, ctx1.contacts, ws.have).score;
       logUpload(c, res.node, info, via, res.links, before, after);
+      if (mode === 'replace') D.log(c.user.id, c.user.name, 'document.replace', res.node.label);
       if (nominee) D.log(c.user.id, c.user.name, 'nominee.set', res.node.label);
       if (expires) require('./jobs').reminders(c.user.id).catch(() => {});
-      return Object.assign(snap(c.user), { doc: res.node, added: res.added, links: res.links, before, after, ingest: { read: meta.read, readLabel: meta.readLabel, readNote: meta.readNote, classifier: via, model: meta.model, aiError: meta.aiError, via: meta.via, kind: info.kind, how: info.how, expires: !!expires, textChars: meta.textChars } });
+      return Object.assign(snap(c.user), { unshared, doc: res.node, added: res.added, links: res.links, before, after, ingest: { read: meta.read, readLabel: meta.readLabel, readNote: meta.readNote, classifier: via, model: meta.model, aiError: meta.aiError, via: meta.via, kind: info.kind, how: info.how, expires: !!expires, textChars: meta.textChars }, outcome: { mode, id: res.node.id } });
     });
   });
 
@@ -295,10 +354,13 @@ module.exports = function register() {
     return Object.assign(snap(c.user), { doc: res.node, added: res.added, links: res.links, before, after });
   });
 
+  /* the share links that currently show a document: the upload screen warns about them before a replacement */
+  route('GET', '/api/docs/:id/shares', ['owner'], async (c) => ({ links: D.linksShowing(c.user.id, String(c.params.id || '')) }));
   route('DELETE', '/api/docs/:id', ['owner'], async (c) => {
     const ws = needOwnerWs(c), n = ws.nodes.find((x) => x.id === c.params.id && x.type === 'document');
     if (!n) throw new U.HttpError(404, 'That document was not found.');
     E.removeDocument(ws, n.id); D.saveWs(c.user.id, ws); D.removeDocFile(c.user.id, n.id); D.snapshotScore(c.user, 'Deleted ' + n.label);
+    D.unshareDocs(c.user.id, [n.id]).forEach((u) => D.log(c.user.id, c.user.name, 'link.docs.removed', u.label + (u.revoked ? ' (turned off: nothing left to show)' : '') + ': “' + n.label + '” was deleted')); /* its id can be used again by the next card of that kind */
     D.log(c.user.id, c.user.name, 'document.delete', n.label); return snap(c.user);
   });
 
@@ -323,6 +385,9 @@ module.exports = function register() {
     const b = await c.json(), ws = needOwnerWs(c);
     if (!['asset', 'account', 'event', 'deadline'].includes(b.type)) throw U.bad('Choose asset, account, event or deadline.');
     const label = U.clean(b.label, 80); if (label.length < 2) throw U.bad('Give it a name.');
+    /* a record a document already implied ("Savings account" from a bank statement) is taken over rather than duplicated */
+    const adopted = E.adoptDerived(ws, b.type, label, U.clean(b.sub, 80));
+    if (adopted) { D.saveWs(c.user.id, ws); D.log(c.user.id, c.user.name, 'graph.add', label + ' (took over the record a document had implied)'); return Object.assign(snap(c.user), { node: adopted, adopted: true }); }
     const node = { id: 'x_' + U.uid('', 6), type: b.type, label, sub: U.clean(b.sub, 80), manual: true };
     if (b.type === 'event' || b.type === 'deadline') { if (!b.date) throw U.bad('Pick a date.'); node.date = isoDay(b.date, 'That date'); }
     if (ws.nodes.length > 800) throw new U.HttpError(409, 'Your graph is full.');

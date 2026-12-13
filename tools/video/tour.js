@@ -80,7 +80,7 @@ const CLIPS = {
     await r.cap('Nominee coverage', 'Which bank, insurance and investment records still have no nominee.');
     await soft('nominee', async () => { await r.moveTo('.nm-row', { fx: 0.9 }); await sleep(1400); await r.click('#nm-more', { after: 1200 }); await r.click('.nm-row button', { after: 1400 }); await sleep(1500); await p.keyboard.press('Escape'); await sleep(500); });
     await r.cap('Your circle', 'Each person, and what opens for them.'); await soft('circle', async () => { await r.moveTo('.nm-row', { ms: 500 }); await r.scroll(500, 1600); await sleep(2800); await r.scroll(0, 1200); });
-    await r.cap('Vault', '50 records in seven kinds, sorted for you.');
+    await r.cap('Vault', '26 main records in seven kinds, sorted for you.');
     await nav(r, side('vault.html')); await sleep(1200);
     await soft('vault scroll', async () => { await r.glide(900, 480, 600); await r.scroll(520, 1800); await sleep(900); await r.scroll(0, 1400); });
     await soft('list view', async () => { await r.click('#v-list', { after: 1800 }); await r.click('#v-grid', { after: 1200 }); });

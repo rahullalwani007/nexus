@@ -22,10 +22,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let ipN = 120;
 class Client {
   constructor(base) { this.base = base; this.jar = {}; this.ip = '10.3.0.' + ipN++; }
-  async req(method, p, body) {
+  async req(method, p, body, raw) {
     const headers = { 'X-Requested-With': 'nexus', 'X-Forwarded-For': this.ip };
     if (Object.keys(this.jar).length) headers.cookie = Object.entries(this.jar).map(([k, v]) => k + '=' + v).join('; ');
-    let payload; if (body !== undefined) { headers['Content-Type'] = 'application/json'; payload = JSON.stringify(body); }
+    let payload; if (raw) { Object.assign(headers, raw.headers); payload = raw.body; } else if (body !== undefined) { headers['Content-Type'] = 'application/json'; payload = JSON.stringify(body); }
     const r = await fetch(this.base + p, { method, headers, body: payload });
     (r.headers.getSetCookie ? r.headers.getSetCookie() : []).forEach((c) => { const kv = c.split(';')[0], i = kv.indexOf('='), k = kv.slice(0, i), v = kv.slice(i + 1); if (/Max-Age=0/i.test(c) || !v) delete this.jar[k]; else this.jar[k] = v; });
     const ct = r.headers.get('content-type') || ''; const data = ct.includes('json') ? await r.json().catch(() => null) : await r.text();
@@ -34,6 +34,8 @@ class Client {
   get(p) { return this.req('GET', p); }
   post(p, b) { return this.req('POST', p, b === undefined ? {} : b); }
   patch(p, b) { return this.req('PATCH', p, b); }
+  put(p, b) { return this.req('PUT', p, b); }
+  upload(name, text) { return this.req('POST', '/api/docs', undefined, { body: Buffer.from(text), headers: { 'X-Filename': encodeURIComponent(name), 'Content-Type': 'application/octet-stream' } }); }
 }
 
 async function main() {
@@ -74,18 +76,18 @@ async function run(base, dataDir, getLog) {
   let boot = (await demo.get('/api/bootstrap')).data, nodes = boot.ws.nodes, edges = boot.ws.edges;
   let asked = 0;
   const ask = async (q, conv) => { asked++; const x = await demo.post('/api/assistant/chat', { message: q, conversation: conv }); return Object.assign({ status: x.status }, x.data); };
-  const docs = nodes.filter((n) => n.type === 'document');
-  ok(docs.length === 50 && boot.ws.nodes.some((n) => n.id === 'd_passport'), 'the demo account holds the 50 sample documents this test is written against', docs.length);
+  const docs = nodes.filter((n) => n.type === 'document'), travelId = 'd_travel_ins';
+  ok(docs.length === 26 && boot.ws.nodes.some((n) => n.id === 'd_passport') && docs.some((n) => n.id === travelId), 'the demo account holds the 26 main sample documents this test is written against', docs.length);
 
   /* ---------- the data, worked out from the records ---------- */
   const g = E.graph({ nodes, edges }, []);
   const expiries = docs.filter((n) => n.expires).map((n) => ({ id: n.id, label: n.label, day: String(n.expires).slice(0, 10) })).sort((a, b) => (a.day < b.day ? -1 : 1));
-  ok(expiries.length === 13, 'thirteen documents carry an expiry date', expiries.length);
+  ok(expiries.length === 10, 'ten documents carry an expiry date', expiries.length);
   const deadlineDay = (docId) => { const e = edges.find((x) => (x.a === docId && /^dl_/.test(x.b)) || (x.b === docId && /^dl_/.test(x.a))); const dl = e && nodes.find((n) => n.id === (/^dl_/.test(e.a) ? e.a : e.b)); return dl && dl.date ? String(dl.date).slice(0, 10) : null; };
   const POLICY_NOT = /receipt|schedule|claim|premium|statement|certificate|rider/i;
   const policies = docs.filter((n) => n.cat === 'insurance' && !POLICY_NOT.test(n.label));
   const polDay = (n) => (n.expires ? String(n.expires).slice(0, 10) : deadlineDay(n.id));
-  ok(policies.length === 7, 'seven of the insurance documents are policies (the rest are schedules and receipts)', policies.map((p) => p.label));
+  ok(policies.length === 5, 'five insurance documents are policies (health, motor, term life, home, travel); the travel policy has no end date', policies.map((p) => p.label));
   const nom = E.nominees(g), missing = nom.rows.filter((x) => !x.nominee);
 
   /* =========================================================== 1. date ranges */
@@ -163,10 +165,10 @@ async function run(base, dataDir, getLog) {
   /* =========================================================== 4. insurance status */
   section('4. Insurance status comes from dates on file; a missing date is never "active"');
   const act = policies.filter((p) => polDay(p) && diff(polDay(p)) >= 0), unk = policies.filter((p) => !polDay(p));
-  ok(act.length === 5 && unk.length === 2, 'the data: five policies are dated and current, two have no date', { act: act.map((p) => p.label), unk: unk.map((p) => p.label) });
+  ok(act.length === 4 && unk.length === 1, 'the data: four policies are dated and current, one has no date', { act: act.map((p) => p.label), unk: unk.map((p) => p.label) });
   r = await ask('Which policies are active?');
   const [activePart, unknownPart] = r.text.split('**Status unknown**');
-  ok(r.intent === 'policies' && r.text.includes('**' + act.length + ' of ' + policies.length + '**') && /confirmed active/.test(r.text), 'headline: "5 of 7 … confirmed active"', r.text);
+  ok(r.intent === 'policies' && r.text.includes('**' + act.length + ' of ' + policies.length + '**') && /confirmed active/.test(r.text), 'headline: "4 of 5 … confirmed active"', r.text);
   ok(act.every((p) => activePart.includes(p.label)) && unk.every((p) => !activePart.includes(p.label) && (unknownPart || '').includes(p.label)), 'dated policies are listed as active; undated ones only under "Status unknown"', r.text);
   ok(!/Provident|Premium receipts|Policy schedule|Mediclaim/.test(r.text), 'only real policies are listed (no EPF, schedules or receipts)', r.text);
   r = await ask('Is my travel insurance active?');
@@ -174,7 +176,7 @@ async function run(base, dataDir, getLog) {
   r = await ask('Is my health insurance still active?');
   ok(/confirmed active/.test(r.text) && r.text.includes(fmt(polDay(policies.find((p) => p.id === 'd_health')))), 'a dated policy: confirmed active, with the date', r.text);
   r = await ask('How many insurance policies do I have?');
-  ok(/\*\*7 insurance policies\*\*/.test(r.text) && /5 confirmed active/.test(r.text) && /2 with unknown status/.test(r.text), 'policy count with status breakdown', r.text);
+  ok(/\*\*5 insurance policies\*\*/.test(r.text) && /4 confirmed active/.test(r.text) && /1 with unknown status/.test(r.text), 'policy count with status breakdown', r.text);
 
   /* =========================================================== 5. the realistic question set */
   section('5. Realistic questions, compared with the data');
@@ -188,7 +190,7 @@ async function run(base, dataDir, getLog) {
     ['How many documents do I have?', (r) => r.intent === 'count' && r.text.includes('**' + docs.length + ' documents**') && ['identity', 'financial', 'medical', 'legal', 'insurance', 'travel'].every((c) => r.text.includes(cnt(c) + ' ' + c)), 'total and per category'],
     ['How many trusted contacts do I have?', (r) => r.text.includes('**' + live.length + ' trusted contacts**') && live.every((c) => r.text.includes(c.name)), 'trusted contacts with names'],
     ['How many accounts do I have?', (r) => r.text.includes('**' + nodes.filter((n) => n.type === 'account').length + ' accounts**'), 'accounts'],
-    ['How many warranties do I have?', (r) => /\*\*4 warranty documents\*\*/.test(r.text) && /Laptop warranty/.test(r.text), 'warranty documents'],
+    ['How many warranties do I have?', (r) => /\*\*2 warranty documents\*\*/.test(r.text) && /Laptop warranty/.test(r.text), 'warranty documents'],
     ['How many identity documents do I have?', (r) => r.text.includes('**' + cnt('identity') + ' identity documents**'), 'one category'],
     /* dates and ranges */
     ['What is due soon?', (r) => r.intent === 'expiring' && /Health insurance policy/.test(r.text) && /Passport/.test(r.text), 'due soon'],
@@ -214,7 +216,7 @@ async function run(base, dataDir, getLog) {
     /* lost phone, other scenarios, dependencies */
     ['What if I lose my phone?', (r) => r.intent === 'scenario' && /lost phone/.test(r.text) && /Smartphone/.test(r.text) && /Email account/.test(r.text), 'lost phone: names the phone and what hangs off it'],
     ['What happens if my phone is stolen?', (r) => r.intent === 'scenario' && /lost phone/.test(r.text), 'stolen phone is the same scenario'],
-    ['What depends on my passport?', (r) => r.intent === 'depends' && /Singapore visa/.test(r.text) && /Old passport/.test(r.text), 'what depends on the passport'],
+    ['What depends on my passport?', (r) => r.intent === 'depends' && /Singapore visa/.test(r.text) && /Flight itinerary/.test(r.text), 'what depends on the passport'],
     ['What if my laptop breaks?', (r) => r.intent === 'depends' && /Laptop warranty/.test(r.text), 'laptop: its warranty is among what is connected'],
     /* people */
     ['Who is my doctor?', (r) => r.intent === 'person' && /Sunita Iyer/.test(r.text), 'who is my doctor'],
@@ -272,11 +274,11 @@ async function run(base, dataDir, getLog) {
   /* ---------- the assistant does not change anything ---------- */
   section('8. Questions change nothing');
   const after = (await demo.get('/api/bootstrap')).data;
-  ok(after.ws.nodes.filter((n) => n.type === 'document').length === 50 && JSON.stringify(after.ws.edges.length) === JSON.stringify(edges.length) && JSON.stringify(after.contacts.length) === JSON.stringify(contacts.length), 'after about ninety questions, including "delete my passport", the documents, links and contacts are as they were');
+  ok(after.ws.nodes.filter((n) => n.type === 'document').length === docs.length && JSON.stringify(after.ws.edges.length) === JSON.stringify(edges.length) && JSON.stringify(after.contacts.length) === JSON.stringify(contacts.length), 'after about ninety questions, including "delete my passport", the documents, links and contacts are as they were');
 
   /* =========================================================== 9. expired and overdue (set up a past expiry) */
   section('9. A document that has expired is kept apart from what is coming up');
-  const ten = addCal(today, -10, 'day'), travel = docs.find((n) => n.id === 'd_travel_ins');
+  const ten = addCal(today, -10, 'day'), travel = docs.find((n) => n.id === travelId);
   r = await demo.patch('/api/docs/' + travel.id, { expires: ten });
   ok(r.status === 200, 'set the travel insurance end date to ten days ago (the throwaway demo data)', r.status);
   r = await ask('Which documents have already expired?');
@@ -284,7 +286,7 @@ async function run(base, dataDir, getLog) {
   r = await ask('Which documents expired in the last 30 days?'); ok(/Travel insurance/.test(r.text), 'expired within the last 30 days', r.text);
   r = await ask('Which documents expired in the last 7 days?'); ok(/^Nothing/.test(r.text) && !/Travel insurance/.test(r.text.split('.')[0]), 'expired within the last 7 days: not this one (ten days ago)', r.text);
   r = await ask('What expires in the next 60 days?'); ok(!/Travel insurance/.test(r.text.split('Already past')[0]) && /Already past their date/.test(r.text) && /Travel insurance/.test(r.text.split('Already past')[1] || ''), 'the expired one is not in "coming up", it is in its own "already past" list', r.text);
-  r = await ask('Which policies are active?'); ok(/\*\*5 of 7\*\*/.test(r.text) && /\*\*Expired\*\* and not renewed/.test(r.text) && /Travel insurance/.test(r.text.split('Expired')[1] || '') && !/Travel insurance[^\n]*no end or renewal date/.test(r.text), 'policies: now five active, one expired, one unknown', r.text);
+  r = await ask('Which policies are active?'); ok(/\*\*4 of 5\*\*/.test(r.text) && /\*\*Expired\*\* and not renewed/.test(r.text) && /Travel insurance/.test(r.text.split('Expired')[1] || '') && !/Travel insurance[^\n]*no end or renewal date/.test(r.text), 'policies: now five active, one expired, one unknown', r.text);
   r = await ask('Is my travel insurance active?'); ok(/has expired/.test(r.text), 'status of the expired policy', r.text);
   await demo.patch('/api/docs/' + travel.id, { expires: null });
 

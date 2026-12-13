@@ -33,7 +33,6 @@
     ['d_aadhaar', 'document', 'National ID', 'Identity'],
     ['d_pan', 'document', 'PAN card', 'Identity'],
     ['d_dl', 'document', 'Driving licence', 'Identity'],
-    ['d_degree', 'document', 'Degree certificate', 'Identity'],
     ['d_bank_stmt', 'document', 'Bank statement (Oct)', 'Financial'],
     ['d_itr', 'document', 'Income tax return', 'Financial'],
     ['d_health', 'document', 'Health insurance policy', 'Insurance'],
@@ -48,16 +47,12 @@
     ['d_phone_inv', 'document', 'Phone invoice', 'Purchases'],
     ['d_phone_war', 'document', 'Phone warranty', 'Purchases'],
     ['d_ticket', 'document', 'Flight itinerary', 'Travel'],
-    // the rest of the vault: 31 more records, so the demo owner has the 50 the film shows
-    ['d_voter', 'document', 'Voter ID card', 'Identity'], ['d_birth', 'document', 'Birth certificate', 'Identity'], ['d_marks', 'document', 'Class 12 marksheet', 'Identity'], ['d_old_pp', 'document', 'Old passport', 'Identity'],
-    ['d_sav_stmt', 'document', 'Savings account statement', 'Financial'], ['d_cc_stmt', 'document', 'Credit card statement (Nov)', 'Financial'], ['d_fd', 'document', 'Fixed deposit receipt', 'Financial'], ['d_epf', 'document', 'EPF passbook', 'Financial'],
-    ['d_mf', 'document', 'Mutual fund statement', 'Financial'], ['d_form16', 'document', 'Form 16 (FY26)', 'Financial'], ['d_salary', 'document', 'Salary slip (Nov)', 'Financial'], ['d_demat', 'document', 'Demat holding statement', 'Financial'],
-    ['d_rx', 'document', 'Prescription', 'Medical'], ['d_discharge', 'document', 'Discharge summary', 'Medical'], ['d_cardio', 'document', 'Cardiology notes', 'Medical'],
-    ['d_term', 'document', 'Term life policy', 'Insurance'], ['d_home_ins', 'document', 'Home insurance', 'Insurance'], ['d_ci', 'document', 'Critical illness cover', 'Insurance'], ['d_pa', 'document', 'Personal accident cover', 'Insurance'],
-    ['d_sched', 'document', 'Policy schedule, health', 'Insurance'], ['d_mediclaim', 'document', 'Mediclaim, Nov 2026', 'Insurance'], ['d_prem', 'document', 'Premium receipts FY26', 'Insurance'],
-    ['d_will', 'document', 'Will', 'Legal'], ['d_deed', 'document', 'Property deed', 'Legal'], ['d_affidavit', 'document', 'Notarised affidavit', 'Legal'], ['d_lease_add', 'document', 'Lease addendum', 'Legal'],
-    ['d_fridge_inv', 'document', 'Refrigerator invoice', 'Purchases'], ['d_fridge_war', 'document', 'Refrigerator warranty', 'Purchases'], ['d_ac_war', 'document', 'Air conditioner warranty', 'Purchases'],
-    ['d_visa', 'document', 'Singapore visa', 'Travel'], ['d_hotel', 'document', 'Hotel booking, Singapore', 'Travel'],
+    // the rest of the vault: the main records of each kind. The demo owner has 26 documents in all, enough to show every category without crowding the Vault
+    ['d_fd', 'document', 'Fixed deposit receipt', 'Financial'], ['d_epf', 'document', 'EPF passbook', 'Financial'],
+    ['d_rx', 'document', 'Prescription', 'Medical'],
+    ['d_term', 'document', 'Term life policy', 'Insurance'], ['d_home_ins', 'document', 'Home insurance', 'Insurance'],
+    ['d_will', 'document', 'Will', 'Legal'], ['d_deed', 'document', 'Property deed', 'Legal'],
+    ['d_visa', 'document', 'Singapore visa', 'Travel'],
     // assets
     ['a_laptop', 'asset', 'Laptop', 'ThinkPad X1'],
     ['a_phone', 'asset', 'Smartphone', 'Android, 128 GB'],
@@ -105,7 +100,6 @@
     d_aadhaar:   ['identity', -2900, null, '•••• •••• 4821', 1, 312, 'Uploaded PDF', 99],
     d_pan:       ['identity', -2400, null, 'ABC••••1F', 1, 188, 'Camera scan', 97],
     d_dl:        ['identity', -1500, 620, 'KA01 •••••0412', 2, 520, 'Camera scan', 96],
-    d_degree:    ['identity', -1700, null, 'Roll ••••61', 2, 1210, 'Uploaded PDF', 95],
     d_bank_stmt: ['financial', -24, null, 'A/C ••••7710', 6, 640, 'Email import', 99],
     d_itr:       ['financial', -130, null, 'AY 2026-27', 4, 910, 'Uploaded PDF', 98],
     d_health:    ['insurance', -332, 33, 'SL-HLT-••••2291', 18, 2100, 'Email import', 99],
@@ -120,45 +114,22 @@
     d_phone_inv: ['purchases', -476, null, 'INV-TM-••3092', 1, 205, 'Email import', 99],
     d_phone_war: ['purchases', -476, 254, 'WR-••7713', 2, 310, 'Email import', 96],
     d_ticket:    ['travel', -196, null, 'PNR ••K9Q2', 3, 380, 'Email import', 98],
-    d_voter:     ['identity', -2800, null, 'EPIC ••••3128', 1, 240, 'Camera scan', 97],
-    d_birth:     ['identity', -12600, null, 'BC-••••1992', 1, 410, 'Uploaded PDF', 96],
-    d_marks:     ['identity', -3700, null, 'Roll ••••9034', 1, 380, 'Camera scan', 95],
-    d_old_pp:    ['identity', -4800, null, 'P••••••12', 2, 790, 'Camera scan', 96],
-    d_sav_stmt:  ['financial', -90, null, 'A/C ••••7710', 6, 880, 'Email import', 99],
-    d_cc_stmt:   ['financial', -8, null, 'Card ••••4417', 3, 420, 'Email import', 99],
     d_fd:        ['financial', -200, 300, 'FD ••••3921', 1, 260, 'Uploaded PDF', 97],
     d_epf:       ['financial', -30, null, 'UAN ••••8842', 3, 510, 'Uploaded PDF', 96],
-    d_mf:        ['financial', -15, null, 'Folio ••••6150', 2, 360, 'Email import', 98],
-    d_form16:    ['financial', -190, null, 'F16-••••2026', 2, 330, 'Uploaded PDF', 98],
-    d_salary:    ['financial', -3, null, 'SS-••••1130', 1, 150, 'Email import', 99],
-    d_demat:     ['financial', -20, null, 'DP ••••7781', 2, 300, 'Email import', 98],
     d_rx:        ['medical', '2026-10-12', null, 'Rx ••••2210', 1, 190, 'Camera scan', 94],
-    d_discharge: ['medical', '2025-06-03', null, 'DS-••••0603', 3, 620, 'Uploaded PDF', 96],
-    d_cardio:    ['medical', '2026-04-18', null, 'CN-••••0418', 2, 540, 'Uploaded PDF', 95],
     d_term:      ['insurance', -250, 108, 'TL-••••5517', 5, 1800, 'Email import', 98],
     d_home_ins:  ['insurance', -114, 251, 'HM-••••7720', 4, 1400, 'Email import', 98],
-    d_ci:        ['insurance', -332, null, 'CI-••••9012', 2, 520, 'Email import', 97],
-    d_pa:        ['insurance', -183, 182, 'PA-••••4416', 2, 610, 'Email import', 97],
-    d_sched:     ['insurance', -332, null, 'SL-HLT-••••2291', 4, 980, 'Email import', 99],
-    d_mediclaim: ['insurance', '2026-11-21', null, 'MC-••••2111', 3, 450, 'Email import', 97],
-    d_prem:      ['insurance', -45, null, 'PR-••••2026', 6, 770, 'Email import', 98],
     d_will:      ['legal', '2025-03-02', null, 'Ref WL-••-25', 4, 700, 'Camera scan', 94],
     d_deed:      ['legal', -2100, null, 'Deed ••••3342', 6, 1900, 'Camera scan', 93],
-    d_affidavit: ['legal', -900, null, 'AF-••••1207', 2, 330, 'Uploaded PDF', 95],
-    d_lease_add: ['legal', -120, null, 'Ref RA-••-18', 2, 360, 'Camera scan', 94],
-    d_fridge_inv:['purchases', -640, null, 'INV-HM-••2217', 1, 210, 'Email import', 99],
-    d_fridge_war:['purchases', -640, 330, 'WR-••5531', 2, 300, 'Email import', 97],
-    d_ac_war:    ['purchases', -300, 370, 'WR-••8820', 2, 320, 'Email import', 97],
     d_visa:      ['travel', -210, null, 'Visa ••••4471', 1, 280, 'Camera scan', 96],
-    d_hotel:     ['travel', -196, null, 'HB-••••5502', 2, 340, 'Email import', 98]
   };
   /* what a sample record fills on the score, and the supporting insurance papers that are not policies (so they never ask for a nominee) */
   var FILLS = { d_rx: 'm_rx', d_will: 'l_will' };
-  var NO_NOMINEE = { d_home_ins: 1, d_ci: 1, d_pa: 1, d_sched: 1, d_mediclaim: 1, d_prem: 1 };
+  var NO_NOMINEE = { d_home_ins: 1 };
   /* a, b, relation */
   var EDG = [
     ['me', 'd_passport', 'holds'], ['me', 'd_aadhaar', 'holds'], ['me', 'd_pan', 'holds'], ['me', 'd_dl', 'holds'],
-    ['me', 'd_degree', 'holds'], ['me', 'd_vacc', 'holds'],
+    ['me', 'd_vacc', 'holds'],
     ['me', 'a_laptop', 'owns'], ['me', 'a_phone', 'owns'], ['me', 'a_car', 'owns'], ['me', 'a_flat', 'rents'],
     ['me', 'ac_bank', 'holds'], ['me', 'ac_card', 'holds'], ['me', 'ac_email', 'holds'], ['me', 'ac_cloud', 'holds'], ['me', 'ac_upi', 'holds'],
     ['me', 'c_meera', 'emergency contact'], ['me', 'c_karthik', 'emergency contact'], ['me', 'c_doc', 'treated by'],
@@ -191,15 +162,12 @@
     ['c_bank', 'ac_bank', 'helpline for'], ['c_bank', 'ac_card', 'helpline for'], ['ac_email', 'ac_cloud', 'recovers'], ['ac_email', 'ac_bank', 'recovers'],
     ['c_karthik', 'ac_cloud', 'backup holder'],
     // the rest of the vault
-    ['me', 'd_voter', 'holds'], ['me', 'd_birth', 'holds'], ['me', 'd_marks', 'holds'], ['d_old_pp', 'd_passport', 'replaced by'],
-    ['d_sav_stmt', 'ac_bank', 'statement of'], ['d_cc_stmt', 'ac_card', 'statement of'], ['d_fd', 'ac_bank', 'deposit with'], ['me', 'ac_epf', 'holds'], ['d_epf', 'ac_epf', 'passbook of'],
-    ['d_mf', 'ac_bank', 'paid from'], ['d_form16', 'd_itr', 'supports'], ['d_salary', 'ac_bank', 'credited to'], ['d_demat', 'ac_bank', 'linked to'],
-    ['d_rx', 'c_doc', 'prescribed by'], ['d_discharge', 'me', 'report of'], ['d_cardio', 'c_doc', 'notes by'],
-    ['d_term', 'c_securelife', 'issued by'], ['d_term', 'c_karthik', 'nominee'], ['d_home_ins', 'a_flat', 'covers'], ['d_home_ins', 'c_securelife', 'issued by'], ['d_ci', 'd_health', 'rider on'], ['d_pa', 'c_securelife', 'issued by'],
-    ['d_sched', 'd_health', 'schedule of'], ['d_mediclaim', 'd_health', 'claim under'], ['d_prem', 'd_health', 'receipts for'], ['d_travel_ins', 'c_karthik', 'nominee'], ['ac_bank', 'c_meera', 'nominee'],
-    ['d_will', 'c_lawyer', 'drafted by'], ['d_will', 'c_karthik', 'executor'], ['d_deed', 'c_lawyer', 'held by'], ['d_affidavit', 'd_pan', 'supports'], ['d_lease_add', 'd_rent', 'amends'],
-    ['d_fridge_inv', 'c_techmart', 'bought from'], ['d_fridge_inv', 'a_flat', 'bought for'], ['d_fridge_war', 'd_fridge_inv', 'issued with'], ['d_ac_war', 'a_flat', 'installed in'],
-    ['d_visa', 'd_passport', 'stamped in'], ['d_visa', 'e_trip', 'needed for'], ['d_hotel', 'e_trip', 'stay for']
+    ['d_fd', 'ac_bank', 'deposit with'], ['me', 'ac_epf', 'holds'], ['d_epf', 'ac_epf', 'passbook of'],
+    ['d_rx', 'c_doc', 'prescribed by'],
+    ['d_term', 'c_securelife', 'issued by'], ['d_term', 'c_karthik', 'nominee'], ['d_home_ins', 'a_flat', 'covers'], ['d_home_ins', 'c_securelife', 'issued by'], ['d_travel_ins', 'c_karthik', 'nominee'],
+    ['ac_bank', 'c_meera', 'nominee'],
+    ['d_will', 'c_lawyer', 'drafted by'], ['d_will', 'c_karthik', 'executor'], ['d_deed', 'c_lawyer', 'held by'],
+    ['d_visa', 'd_passport', 'stamped in'], ['d_visa', 'e_trip', 'needed for']
   ];
 
   /* ================= helpers ================= */
@@ -243,6 +211,16 @@
       nodes.push(o);
     });
     return { nodes: nodes, edges: EDG.map(function (e) { return { a: e[0], b: e[1], rel: e[2] }; }), have: [] };
+  };
+  /* A record the person adds by hand ("HDFC Savings") may be the very thing a document already implied (a derived "Savings account"). Then the implied record is
+     taken over (named by the person, no longer "derived") instead of a second one being made, so the documents already linked to it stay linked. Returns that node or null. */
+  E.adoptDerived = function (ws, type, label, sub) {
+    if (type !== 'account' && type !== 'asset') return null;
+    var hit = null, keys = Object.keys(CONCEPT).filter(function (k) { return CONCEPT[k].test(label + ' ' + (sub || '')); });
+    ws.nodes.some(function (n) { if (n.derived && n.type === type && keys.indexOf(n.id) > -1) { hit = n; return true; } return false; });
+    if (!hit) return null;
+    hit.label = label; if (sub) hit.sub = sub; delete hit.derived; hit.manual = true;
+    return hit;
   };
   E.emptyWorkspace = function (name) { return { nodes: [{ id: 'me', type: 'person', label: name, sub: 'Owner' }], edges: [], have: [] }; };
 
@@ -395,32 +373,250 @@
   E.linkTemplate = function (ws, id) {
     var n = 0; EDG.forEach(function (e) { if ((e[0] === id || e[1] === id) && addEdge(ws, e[0], e[1], e[2])) n++; }); return n;
   };
-  /* adds a classified document to the workspace and wires it in. Returns {node, added:[ids], links:n} */
-  E.addDocument = function (ws, info, now) {
+  /* ================= whose document it is, what it would duplicate, and where it links =================
+     Everything here is plain rules run on this computer: the name is read from the document's own text and never sent to the AI. A guess is only a
+     suggestion; the person picks who it belongs to. Ownership says nothing about who may open a document (that stays with the access settings). */
+  /* one current document per person for these kinds; statements, invoices and the rest can repeat */
+  var ONE_PER_PERSON = { d_pan: 1, d_aadhaar: 1, d_passport: 1, d_dl: 1 };
+  E.isSingle = function (slot) { return !!ONE_PER_PERSON[slot]; };
+  var SLOT_IDS = {};
+  RULES.forEach(function (r) { if (r[4]) SLOT_IDS[r[4]] = 1; });
+  N.forEach(function (n) { if (n[1] === 'document') SLOT_IDS[n[0]] = 1; });
+  /* what kind of record a document is (d_pan, d_bank_stmt ...), whatever its own id is: a second PAN is d_pan_2 but still a PAN */
+  E.slotOf = function (n) {
+    if (!n || n.type !== 'document') return null;
+    if (n.kind) { var r = E.ruleForKind(n.kind); if (r && r.slot) return r.slot; }
+    var id = String(n.id).replace(/_\d+$/, '');
+    return SLOT_IDS[id] ? id : null;
+  };
+  var CONF = { 0: 'o', 1: 'l' };
+  function nameTokens(s) {
+    return String(s || '').toLowerCase().replace(/[01]/g, function (c) { return CONF[c]; }).replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(function (t) { return t.length > 1; });
+  }
+  function lev(a, b) {
+    var prev = [], i, j; for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) { var cur = [i]; for (j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1)); prev = cur; }
+    return prev[b.length];
+  }
+  function tokMatch(a, b) { return a === b || (a.length >= 4 && b.length >= 4 && lev(a, b) <= 1); } /* one wrong letter from the scan still counts */
+  E.nameMatch = function (a, b) {
+    var ta = nameTokens(a), tb = nameTokens(b), n = 0, used = {};
+    ta.forEach(function (x) { for (var i = 0; i < tb.length; i++) if (!used[i] && tokMatch(x, tb[i])) { used[i] = 1; n++; return; } });
+    return n;
+  };
+  function sameName(a, b) { var ta = nameTokens(a).length, tb = nameTokens(b).length; return !!(ta && tb) && E.nameMatch(a, b) >= Math.min(2, ta, tb); }
+  E.sameName = sameName;
+  function titleCase(s) { return String(s || '').toLowerCase().replace(/(^|[\s.'’-])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); }); }
+  E.titleCase = titleCase;
+  /* who a document belongs to: me (nothing stored), one of the trusted contacts (their node id), or a named person who is not in My Circle ("x:" + name) */
+  E.holderKey = function (h) {
+    if (!h || !h.type || h.type === 'me') return 'me';
+    if (h.type === 'contact') return String(h.id);
+    return 'x:' + nameTokens(h.name).sort().join('-');
+  };
+  E.holderOf = function (n) { return n && n.holder ? String(n.holder) : 'me'; };
+  E.holderObj = function (n) {
+    if (!n || !n.holder) return null;
+    return /^x:/.test(n.holder) ? { type: 'other', name: n.holderName || '' } : { type: 'contact', id: n.holder, name: n.holderName || '' };
+  };
+  var LABEL_WORD = /^(?:father|mother|husband|wife|spouse|guardian|date|birth|dob|signature|sign|address|account|number|permanent|income|tax|govt|government|india|indian|republic|department|card|unique|identification|authority|aadhaar|aadhar|uidai|male|female|gender|sex|issue|issued|valid|validity|licen[cs]e|passport|nationality|place|holder|surname|given|name|names|type|code|of|the|transport|driving|vehicle|class|blood|group|resident|enrolment|enrollment|year|photo|and|for|no)$/i;
+  function cleanName(s) {
+    s = String(s || '').replace(/[|_~=<>*#^]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/^[:\-–—.,\s]+|[:\-–—.,\s]+$/g, '');
+    if (s.length < 3 || s.length > 60 || !/^[A-Za-z][A-Za-z.'’ -]*$/.test(s)) return ''; /* a digit or odd mark in the line means the scan is not clean: no guess */
+    var words = s.split(' ').filter(Boolean); if (words.length > 5) return '';
+    if (!words.some(function (w) { return w.replace(/[^A-Za-z]/g, '').length >= 2; })) return '';
+    if (words.some(function (w) { return LABEL_WORD.test(w.replace(/[^A-Za-z]/g, '')); })) return '';
+    return s;
+  }
+  /* the name printed on an identity document, or '' when the text does not show one clearly */
+  E.extractHolder = function (text, slot) {
+    if (!text || !ONE_PER_PERSON[slot]) return '';
+    var lines = String(text).split(/\r?\n|\f/).map(function (t) { return t.trim(); }).filter(Boolean).slice(0, 120), i, v;
+    function next(at, n) { for (var k = at + 1; k <= at + n && k < lines.length; k++) { var c = cleanName(lines[k]); if (c) return c; } return ''; }
+    if (slot === 'd_passport') {
+      var sur = '', giv = '';
+      for (i = 0; i < lines.length; i++) {
+        if (!sur && /^surname\b/i.test(lines[i])) sur = cleanName(lines[i].replace(/^surname\b[^A-Za-z]*/i, '')) || next(i, 2);
+        if (!giv && /^given\s*names?\b/i.test(lines[i])) giv = cleanName(lines[i].replace(/^given\s*names?\s*(?:\(s\))?[^A-Za-z]*/i, '')) || next(i, 2);
+      }
+      if (sur && giv) return giv + ' ' + sur;
+      if (sur || giv) return sur || giv; /* only one half of the name could be read: a partial name, which the review shows as "not a full match" */
+    }
+    var re = /^(?:[^A-Za-z]*)(?:full\s+)?name(?:\s+of\s+(?:the\s+)?(?:holder|cardholder|person))?\s*[:\-–]?\s*(.*)$/i;
+    var labelled = false;
+    for (i = 0; i < lines.length; i++) {
+      var m = re.exec(lines[i]); if (!m) continue;
+      labelled = true; v = cleanName(m[1]) || (m[1].trim() === '' ? next(i, 2) : '');
+      if (v) return v;
+    }
+    if (labelled || slot === 'd_pan') return ''; /* a "Name" label was there but unreadable: no guess (the line above the birth date on a PAN is the father's name) */
+    for (i = 1; i < lines.length; i++) { /* National IDs print the name just above the date of birth */
+      if (!/(?:\bdob\b|date\s*of\s*birth|year\s*of\s*birth)/i.test(lines[i])) continue;
+      for (var k = i - 1; k >= Math.max(0, i - 3); k--) { v = cleanName(lines[k]); if (v && v.split(' ').length >= 2) return v; }
+      break;
+    }
+    return '';
+  };
+  /* Every person's name that a document's own text shows next to a label ("Name", "Father's Name", "Husband's Name", "S/O", "Account holder", "Nominee",
+     "Dear Mr. ..."). Read locally, by rules, so the privacy filter can hide a name NEXUS has never been told about before any text goes to a cloud AI.
+     Returns [{ name, role }], role: holder | father | mother | spouse | guardian | other. A best-effort reading: a name in free sentences with no label can be missed. */
+  var PEOPLE_LABEL = /^[^A-Za-z]*(?:surname|given\s*names?(?:\s*\(s\))?|(?:name\s+of\s+(?:the\s+)?)?(?:card\s*holder|account\s*holder|policy\s*holder|insured(?:\s+person)?|applicant|patient|student|employee|customer|member|nominee|beneficiary|holder|proposer|assured|candidate|passenger|traveller)(?:\s+name)?|(?:name\s+of\s+)?f[a-z]ther(?:['’]?s)?(?:\s*\/\s*(?:legal\s+)?guardian)?(?:\s+name)?|(?:name\s+of\s+)?m[a-z]ther(?:['’]?s)?(?:\s+name)?|(?:name\s+of\s+)?(?:husband|wife|spouse)(?:['’]?s)?(?:\s+name)?|guardian(?:['’]?s)?(?:\s+name)?|s\s*\/\s*o|d\s*\/\s*o|w\s*\/\s*o|c\s*\/\s*o|h\s*\/\s*o|son\s+of|daughter\s+of|wife\s+of|husband\s+of|care\s+of|(?:full\s+)?name(?:\s+of\s+(?:the\s+)?(?:holder|cardholder|person|applicant|insured|patient))?)(?![A-Za-z])\s*[:\-–.]?\s*(.*)$/i;
+  function peopleRole(label) {
+    if (/f[a-z]ther/i.test(label)) return 'father';
+    if (/m[a-z]ther/i.test(label)) return 'mother';
+    if (/husband|wife|spouse|^[^a-z]*[hw]\s*\/\s*o|wife of|husband of/i.test(label)) return 'spouse';
+    if (/guardian|^[^a-z]*c\s*\/\s*o|care of|^[^a-z]*[sd]\s*\/\s*o|son of|daughter of/i.test(label)) return 'guardian';
+    if (/nominee|beneficiary/i.test(label)) return 'other';
+    return 'holder';
+  }
+  E.peopleIn = function (text) {
+    var out = [], seen = {};
+    if (!text) return out;
+    var lines = String(text).split(/\r?\n|\f/).map(function (t) { return t.trim(); }).filter(Boolean).slice(0, 400), i;
+    function add(name, role) { name = name.replace(/^(?:mr|mrs|ms|miss|smt|shri|sri|dr|prof|kumari)\.?\s+/i, ''); var k = name.toLowerCase().replace(/[^a-z]/g, ''); if (!k || seen[k]) return; seen[k] = 1; out.push({ name: name, role: role }); }
+    function next(at, n) { for (var k = at + 1; k <= at + n && k < lines.length; k++) { var c = cleanName(lines[k]); if (c) return c; if (PEOPLE_LABEL.test(lines[k])) return ''; } return ''; }
+    for (i = 0; i < lines.length; i++) {
+      var m = PEOPLE_LABEL.exec(lines[i]); if (!m) continue;
+      var label = lines[i].slice(0, lines[i].length - m[1].length), v = cleanName(m[1]);
+      if (!v && m[1].trim() === '') v = next(i, 2);
+      if (v) add(v, peopleRole(label));
+    }
+    /* "Dear Mr. Arun Bargesh," and "Mrs. Meera Rao": a title, then a name */
+    var tre = /\b(?:Mr|Mrs|Ms|Miss|Smt|Shri|Sri|Dr|Prof|Kumari)\.?\s+([A-Za-z][A-Za-z.'’]*(?:\s+[A-Za-z][A-Za-z.'’]*){0,3})/g, tm, joined = lines.join('\n');
+    while ((tm = tre.exec(joined))) { var words = tm[1].split(/\s+/), keep = []; for (var w = 0; w < words.length; w++) { if (/^[A-Z][A-Za-z.'’]*$/.test(words[w]) || /^[A-Z.'’]+$/.test(words[w])) keep.push(words[w]); else break; } var c2 = cleanName(keep.join(' ')); if (c2 && c2.length >= 3) add(c2, 'other'); }
+    return out;
+  };
+  /* suggest who the name belongs to: you, one of your trusted contacts, or someone else (a named person). A suggestion only. */
+  /* "sure": every word of the shorter name (at least two) is spelled the same in the other. A single word, or a spelling that only nearly matches, is a match to check, never to trust. */
+  function exactSame(a, b) {
+    var ta = nameTokens(a), tb = nameTokens(b); if (ta.length < 2 || tb.length < 2) return false;
+    var sh = ta.length <= tb.length ? ta : tb, lo = ta.length <= tb.length ? tb : ta;
+    return sh.every(function (x) { return lo.indexOf(x) > -1; });
+  }
+  E.guessHolder = function (docName, ownerName, contacts) {
+    if (!docName) return { type: 'me', docName: '' };
+    if (sameName(docName, ownerName)) return { type: 'me', docName: docName, matched: true, sure: exactSame(docName, ownerName) };
+    var best = null, bestN = 0;
+    (contacts || []).forEach(function (c) {
+      if (!c || c.status === 'revoked' || c.status === 'expired' || !sameName(docName, c.name)) return;
+      var n = E.nameMatch(docName, c.name); if (n > bestN) { best = c; bestN = n; }
+    });
+    if (best) return { type: 'contact', id: E.contactNodeId(best), name: best.name, docName: docName, sure: exactSame(docName, best.name) };
+    return { type: 'other', name: titleCase(docName), docName: docName, sure: nameTokens(docName).length >= 2 };
+  };
+  /* Whose document is it? A suggestion for the review screen, never a decision.
+     - An identity card (PAN, National ID, Passport, Driving licence) prints the holder's name: it is read, and compared with you and your trusted contacts.
+       When no name can be read, the answer is "unknown" and the person must choose: it is not assumed to be theirs.
+     - Other papers are matched only when a labelled holder name is a trusted contact's or the owner's own; a name nobody knows is not suggested from them,
+       and with no name at all they are filed under the owner (an unconfirmed default, flagged as such). */
+  E.suggestHolder = function (text, slot, ownerName, contacts) {
+    var idKind = !!ONE_PER_PERSON[slot], name = '';
+    if (idKind) name = E.extractHolder(text, slot);
+    else { var ppl = E.peopleIn(text).filter(function (p) { return p.role === 'holder'; }); for (var i = 0; i < ppl.length; i++) { var g0 = E.guessHolder(ppl[i].name, ownerName, contacts); if (g0.type !== 'other') { name = ppl[i].name; break; } } }
+    if (!name) return idKind ? { type: 'unknown', docName: '' } : { type: 'me', docName: '', assumed: true };
+    var g = E.guessHolder(name, ownerName, contacts);
+    /* one word of a name (a surname alone) that matches nobody is not enough to call it someone else's: the person is asked */
+    if (idKind && g.type === 'other' && nameTokens(name).length < 2) return { type: 'unknown', docName: '', partial: name };
+    return g;
+  };
+  /* is there already a current document of this kind for this person? Only for the single-document kinds. spec: { slot, holder, number } */
+  E.findSame = function (nodes, spec) {
+    var slot = spec && spec.slot; if (!slot || !ONE_PER_PERSON[slot]) return null;
+    var hk = E.holderKey(spec.holder), num = String(spec.number || ''), best = null, rank = -1, count = 0;
+    nodes.forEach(function (n) {
+      if (n.type !== 'document' || E.slotOf(n) !== slot || E.holderOf(n) !== hk) return;
+      count++;
+      var same = !!num && !!n.number && String(n.number) === num, r = (same ? 4 : 0) + (n.sample ? 0 : 2) + (n.id === slot ? 1 : 0);
+      if (r > rank) { rank = r; best = { node: n, sample: !!n.sample, same: same }; }
+    });
+    if (best) best.count = count;
+    return best;
+  };
+  /* ---- where a new document links: by what it is, whose it is and what that person already has (never by a fixed id alone) ---- */
+  var CONCEPT = { ac_bank: /bank|saving|current account/i, ac_card: /credit card/i, ac_epf: /provident|epf/i, a_laptop: /laptop/i, a_phone: /phone/i, a_car: /\bcar\b|vehicle/i, a_flat: /apartment|flat|home|house/i };
+  function findRecord(nodes, id, hk, skip) {
+    var i, n;
+    for (i = 0; i < nodes.length; i++) { n = nodes[i]; if (n.id === id && n.id !== skip && (n.type !== 'document' || E.holderOf(n) === hk)) return n; }
+    if (id.slice(0, 2) === 'd_') { for (i = 0; i < nodes.length; i++) { n = nodes[i]; if (n.type === 'document' && n.id !== skip && E.holderOf(n) === hk && E.slotOf(n) === id) return n; } return null; }
+    if (hk === 'me' && CONCEPT[id]) { var ty = id.slice(0, 3) === 'ac_' ? 'account' : 'asset'; for (i = 0; i < nodes.length; i++) { n = nodes[i]; if (n.type === ty && !n.holder && CONCEPT[id].test((n.label || '') + ' ' + (n.sub || ''))) return n; } }
+    return null;
+  }
+  /* spec: { slot, cat, holder, expires }. Returns { edges, derived, targets, preview } where preview is what the review shows ("You", "Savings account" ...). */
+  E.planLinks = function (nodes, spec, newId) {
+    newId = newId || '_new';
+    var h = spec.holder && spec.holder.type && spec.holder.type !== 'me' ? spec.holder : null, hk = E.holderKey(h), mine = !h, slot = spec.slot || null;
+    var out = { edges: [], derived: [], targets: [], preview: [] }, byId = {};
+    nodes.forEach(function (n) { byId[n.id] = n; });
+    function edge(a, b, rel) { for (var i = 0; i < out.edges.length; i++) if (out.edges[i].a === a && out.edges[i].b === b && out.edges[i].rel === rel) return; out.edges.push({ a: a, b: b, rel: rel }); }
+    function target(n, role) { if (n && n.type !== 'deadline' && n.type !== 'event' && !out.targets.some(function (t) { return t.id === n.id; })) out.targets.push({ id: n.id, label: n.label, type: n.type, role: role }); }
+    if (byId.me) {
+      if (mine) { edge('me', newId, 'holds'); target(byId.me, 'you'); }
+      else { edge('me', newId, 'keeps'); target(byId.me, 'keeper'); }
+    }
+    if (h && h.type === 'contact' && byId[h.id]) { edge(newId, h.id, 'belongs to'); target(byId[h.id], 'owner'); }
+    if (mine && slot) (IMPLIES[slot] || []).forEach(function (im) {
+      if (findRecord(nodes, im[0], 'me', newId)) return;
+      out.derived.push({ id: im[0], type: im[1], label: im[2], sub: im[3], derived: true });
+      EDG.forEach(function (e) { if (e[0] === im[0] || e[1] === im[0]) edge(e[0], e[1], e[2]); });
+    });
+    var pool = nodes.concat(out.derived), recs = 0;
+    if (slot) EDG.forEach(function (e) {
+      var isA = e[0] === slot, isB = e[1] === slot; if (!isA && !isB) return;
+      var other = isA ? e[1] : e[0], rel = e[2], t = null; if (other === slot || other === 'me') return;
+      if (mine && other.slice(0, 2) === 'c_') { edge(isA ? newId : other, isA ? other : newId, rel); recs++; target(byId[other], 'record'); return; } /* a trusted contact (kept as before, shown once they exist) */
+      if (mine) t = findRecord(pool, other, 'me', newId); else if (other.slice(0, 2) === 'd_') t = findRecord(pool, other, hk, newId); /* another person's papers only join that same person's papers */
+      if (!t) return;
+      if (isA) edge(newId, t.id, rel); else edge(t.id, newId, rel);
+      recs++; target(t, 'record');
+    });
+    if (mine && !recs) (LINKS[spec.cat] || ['me']).forEach(function (t) { var r = t === 'me' ? byId.me : findRecord(pool, t, 'me', newId); if (r) { edge(newId, r.id, 'filed with'); target(r, 'record'); } });
+    out.targets.sort(function (a, b) { var o = { you: 0, keeper: 0, owner: 1, record: 2 }; return o[a.role] - o[b.role]; });
+    out.preview = out.targets.map(function (t) { return t.role === 'you' ? 'You' : t.role === 'keeper' ? 'You (keeper)' : t.label; });
+    if (spec.expires) out.preview.push('Expiry reminder');
+    return out;
+  };
+  /* adds a classified document to the workspace and wires it in. Returns {node, added:[ids], links:n}.
+     info.holder: who it belongs to (omit for the account owner). graphNodes: the workspace plus trusted contacts, so a contact can be linked. */
+  E.addDocument = function (ws, info, now, graphNodes) {
     now = now || Date.now();
     var ids = {}; ws.nodes.forEach(function (n) { ids[n.id] = 1; });
-    var id = info.id && !ids[info.id] ? info.id : info.slot && !ids[info.slot] ? info.slot : null, k = 2; // info.id: keep a document's own id when it is filed again
-    if (!id) { var baseId = info.slot || 'd_u' + now.toString(36); id = baseId; while (ids[id]) id = baseId + '_' + k++; }
+    var h = info.holder && info.holder.type && info.holder.type !== 'me' ? info.holder : null, slot = info.slot || null;
+    var id = info.id && !ids[info.id] ? info.id : !h && slot && !ids[slot] ? slot : null, k = 2; // info.id: keep a document's own id when it is filed again; another person's paper never takes your slot id
+    if (!id) { var baseId = (!h && slot) || 'd_u' + now.toString(36); id = baseId; while (ids[id]) id = baseId + '_' + k++; }
     var node = {
       id: id, type: 'document', label: info.label, sub: E.catLabel(info.cat).split(' ')[0], cat: info.cat, kind: info.kind, issued: info.issued || new Date(now).toISOString(), expires: info.expires || null,
-      number: info.number || '', pages: info.pages || 1, kb: info.kb || 1, source: 'Uploaded just now', how: info.how || null, added: new Date(now).toISOString(), uploaded: true, fills: info.fills || null, via: info.via || 'rules'
+      number: info.number || '', pages: info.pages || 1, kb: info.kb || 1, source: 'Uploaded just now', how: info.how || null, added: new Date(now).toISOString(), uploaded: true, fills: h ? null : info.fills || null, via: info.via || 'rules'
     };
+    if (h) { node.holder = E.holderKey(h); node.holderName = h.name || ''; }
+    var plan = E.planLinks(graphNodes || ws.nodes, { slot: slot, cat: info.cat, holder: h }, id);
     ws.nodes.push(node); ids[id] = 1;
     var added = [id], links = 0;
-    ((info.slot && IMPLIES[info.slot]) || []).forEach(function (im) {
-      if (!ids[im[0]]) { ws.nodes.push({ id: im[0], type: im[1], label: im[2], sub: im[3], derived: true }); ids[im[0]] = 1; added.push(im[0]); links += E.linkTemplate(ws, im[0]); }
-    });
-    if (info.slot && info.slot === id) links += E.linkTemplate(ws, id);
-    if (!info.slot || !links) (LINKS[info.cat] || ['me']).forEach(function (t) { if (ids[t] && addEdge(ws, id, t, 'filed with')) links++; });
-    if (ids.me && addEdge(ws, 'me', id, 'holds')) links++;
+    plan.derived.forEach(function (d) { if (!ids[d.id]) { ws.nodes.push(d); ids[d.id] = 1; added.push(d.id); } });
+    plan.edges.forEach(function (e) { if (addEdge(ws, e.a, e.b, e.rel)) links++; });
     if (node.expires) {
-      var dl = (info.slot && DLMAP[info.slot]) || ['dl_' + id, node.label + ' expires', 'Added from your document'], dlId = dl[0];
+      var dl = (!h && slot && slot === id && DLMAP[slot]) || ['dl_' + id, node.label + ' expires', 'Added from your document'], dlId = dl[0];
       if (!ids[dlId]) { ws.nodes.push({ id: dlId, type: 'deadline', label: dl[1], sub: dl[2], date: node.expires, derived: true, from: id }); ids[dlId] = 1; added.push(dlId); }
       else { var ex = ws.nodes.filter(function (x) { return x.id === dlId; })[0]; if (ex) { ex.date = node.expires; ex.from = id; } }
       addEdge(ws, id, dlId, 'expires'); links++;
     }
-    if (info.fills && ws.have.indexOf(info.fills) < 0) ws.have.push(info.fills);
+    if (info.fills && !h && ws.have.indexOf(info.fills) < 0) ws.have.push(info.fills);
     return { node: node, added: added, links: links };
+  };
+  /* a new file takes over a record that is already there (a sample record, or the current one when the person chose "Replace existing"): same node,
+     same id, same links; the details come from the new file. The expiry date is set by the caller (the server keeps the renewal reminder in step). */
+  E.fillDocument = function (ws, id, info, now, graphNodes) {
+    var n = ws.nodes.filter(function (x) { return x.id === id && x.type === 'document'; })[0]; if (!n) return null;
+    var h = info.holder !== undefined ? info.holder : E.holderObj(n);
+    n.label = info.label; n.cat = info.cat; n.sub = E.catLabel(info.cat).split(' ')[0]; n.kind = info.kind || n.kind; n.issued = info.issued || new Date(now).toISOString();
+    n.number = info.number || ''; n.pages = info.pages || 1; n.kb = info.kb || 1; n.how = info.how || null; n.via = info.via || 'rules';
+    n.source = 'Uploaded just now'; n.added = new Date(now).toISOString(); n.uploaded = true; delete n.sample; delete n.noThumb;
+    if (info.fills && !h && !n.fills) n.fills = info.fills;
+    if (n.fills && ws.have.indexOf(n.fills) < 0 && !n.holder) ws.have.push(n.fills);
+    var plan = E.planLinks(graphNodes || ws.nodes, { slot: E.slotOf(n) || info.slot || null, cat: info.cat, holder: h }, id), added = [], links = 0, ids = {};
+    ws.nodes.forEach(function (x) { ids[x.id] = 1; });
+    plan.derived.forEach(function (d) { if (!ids[d.id]) { ws.nodes.push(d); ids[d.id] = 1; added.push(d.id); } });
+    plan.edges.forEach(function (e) { if (addEdge(ws, e.a, e.b, e.rel)) links++; });
+    return { node: n, added: added, links: links };
   };
   /* files a document that is already in the workspace under a different kind: same node, same file, wired in for the new kind.
      Whatever the old kind created only for it (a renewal date, a derived asset) goes; what the new kind implies is added. */
@@ -526,9 +722,9 @@
 
   E.refileDocument = function (ws, id, rule, now) {
     var old = ws.nodes.filter(function (n) { return n.id === id && n.type === 'document'; })[0]; if (!old) return null;
-    var keep = { label: old.label, issued: old.issued, expires: old.expires, number: old.number, pages: old.pages, kb: old.kb, added: old.added, source: old.source, hasFile: old.hasFile, noThumb: old.noThumb };
+    var keep = { holder: E.holderObj(old), label: old.label, issued: old.issued, expires: old.expires, number: old.number, pages: old.pages, kb: old.kb, added: old.added, source: old.source, hasFile: old.hasFile, noThumb: old.noThumb };
     E.removeDocument(ws, id);
-    var res = E.addDocument(ws, { id: id, label: keep.label, cat: rule.cat, kind: rule.kind, slot: rule.slot || null, fills: rule.fills || null, issued: keep.issued, expires: keep.expires, number: keep.number, pages: keep.pages, kb: keep.kb, conf: 100, via: 'you' }, now);
+    var res = E.addDocument(ws, { id: id, label: keep.label, cat: rule.cat, kind: rule.kind, slot: rule.slot || null, fills: rule.fills || null, holder: keep.holder, issued: keep.issued, expires: keep.expires, number: keep.number, pages: keep.pages, kb: keep.kb, conf: 100, via: 'you' }, now);
     res.node.added = keep.added; res.node.source = keep.source; if (keep.hasFile) res.node.hasFile = true; if (keep.noThumb) res.node.noThumb = true;
     return res;
   };
@@ -539,6 +735,21 @@
     var doc = ws.nodes.filter(function (n) { return n.id === id; })[0];
     ws.nodes = ws.nodes.filter(function (n) { return !gone[n.id]; });
     ws.edges = ws.edges.filter(function (e) { return !gone[e.a] && !gone[e.b]; });
+    /* an account or asset that NEXUS only inferred from a document ("derived") goes when nothing else on file refers to it any more.
+       Records the person added themselves, and anything another document or record still points at, stay. */
+    var again = true;
+    while (again) {
+      again = false;
+      ws.nodes.slice().forEach(function (n) {
+        if (!n.derived || n.manual || (n.type !== 'account' && n.type !== 'asset') || gone[n.id]) return;
+        var held = ws.edges.some(function (e) {
+          var o = e.a === n.id ? e.b : e.b === n.id ? e.a : null; if (!o || o === 'me') return false;
+          return ws.nodes.some(function (x) { return x.id === o && !x.derived; }); /* a document or a record the person added still points at it */
+        });
+        if (!held) { gone[n.id] = 1; again = true; }
+      });
+      if (again) { ws.nodes = ws.nodes.filter(function (n) { return !gone[n.id]; }); ws.edges = ws.edges.filter(function (e) { return !gone[e.a] && !gone[e.b]; }); }
+    }
     if (doc && doc.fills) {
       var still = ws.nodes.some(function (n) { return n.fills === doc.fills; });
       if (!still) ws.have = ws.have.filter(function (h) { return h !== doc.fills; });
@@ -568,11 +779,11 @@
     var ix = E.index(g), present = 0, total = 0, gaps = [];
     var live = (contacts || []).filter(function (c) { return c.status !== 'revoked' && c.status !== 'expired'; });
     var fills = {}; (have || []).forEach(function (h) { fills[h] = 1; });
-    g.nodes.forEach(function (n) { if (n.fills) fills[n.fills] = 1; });
+    g.nodes.forEach(function (n) { if (n.fills && !n.holder) fills[n.fills] = 1; });
     var cats = E.SCORE_CATS.map(function (c) {
       var items = c.items.map(function (i) {
         var ok = false;
-        if (i.node) ok = ix.has(i.node);
+        if (i.node) ok = ix.has(i.node) && !ix.by[i.node].holder; /* a document that belongs to someone else never fills your own list */
         else if (i.contact === 'two') ok = live.filter(function (x) { return x.role === 'family' || x.role === 'emergency'; }).length >= 2;
         else if (i.contact) ok = live.some(function (x) { return x.role === i.contact; });
         else ok = !!fills[i.id];

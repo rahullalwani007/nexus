@@ -350,7 +350,7 @@
       c.addEventListener('wheel', function (e) { e.preventDefault(); var p = pos(e); self.cam = null; self.zoomBy(e.deltaY < 0 ? 1.12 : 1 / 1.12, p.x, p.y); }, { passive: false });
       c.addEventListener('dblclick', function () { self.fit(); });
     }
-    c.addEventListener('keydown', function (e) { if (e.key === '+' || e.key === '=') self.zoomBy(1.2); if (e.key === '-') self.zoomBy(1 / 1.2); if (e.key === '0') self.fit(); });
+    c.addEventListener('keydown', function (e) { if (e.key === '+' || e.key === '=') self.zoomBy(1.2); if (e.key === '-') self.zoomBy(1 / 1.2); if (e.key === '0') self.fit(); if (e.key === 'Escape' && self.sel) self.select(null); });
   };
 
   /* ---------- loop ---------- */

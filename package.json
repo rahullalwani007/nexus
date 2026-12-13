@@ -10,7 +10,7 @@
   "scripts": {
     "start": "node server/index.js",
     "dev": "node --watch server/index.js",
-    "test": "node tests/access.test.js && node tests/api.test.js && node tests/security.test.js && node tests/checkin.test.js && node tests/letters.test.js && node tests/engine.test.js && node tests/ai.test.js && node tests/reminders.test.js && node tests/assistant.test.js && node tests/assistant-accuracy.test.js && node tests/demo.test.js && node tests/loading.test.js && node tests/scenario-ai.test.js && node tests/explain.test.js && node tests/ocr-local.test.js && node tests/calendar-period.test.js",
+    "test": "node tests/access.test.js && node tests/api.test.js && node tests/security.test.js && node tests/checkin.test.js && node tests/letters.test.js && node tests/engine.test.js && node tests/ai.test.js && node tests/reminders.test.js && node tests/assistant.test.js && node tests/assistant-accuracy.test.js && node tests/demo.test.js && node tests/loading.test.js && node tests/scenario-ai.test.js && node tests/explain.test.js && node tests/ocr-local.test.js && node tests/ownership.test.js && node tests/calendar-period.test.js && node tests/finalpass.test.js",
     "test:e2e": "node tests/e2e.test.js",
     "admin": "node server/cli.js",
     "ai:check": "node tools/ai-check.js"

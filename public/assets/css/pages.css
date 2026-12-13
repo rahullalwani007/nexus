@@ -856,6 +856,7 @@ button.lt-ch { cursor: pointer; } button.lt-ch:not(.on):hover { color: var(--ink
 .dev-row .tile-ic { background: none; box-shadow: 0 0 0 1px var(--ln) inset; width: 34px; height: 34px; border-radius: 10px; }
 .dev-row .grow b { display: block; font-size: 14px; font-weight: 600; } .dev-row .grow small { display: block; font-size: 12.5px; color: var(--dm); margin-top: 1px; }
 .set-note { margin: 0; padding: 12px 0 4px; font-size: 13.5px; color: var(--mt); line-height: 1.5; } .set-note a { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 1180px) { .setr { grid-template-columns: 300px minmax(0, 1fr); column-gap: 36px; } } /* a narrower window gives the controls on the right room for their labels */
 @media (max-width: 900px) { .setr { grid-template-columns: minmax(0, 1fr); row-gap: 14px; } .setr .sm:not(.btn) { max-width: 60ch; } }
 @media (max-width: 560px) { .srow { flex-wrap: wrap; row-gap: 6px; padding: 8px 0; } .srow > .grow { flex: 1 1 60%; } .srow .stack, .srow .input { width: 100%; margin-left: 0; } .srow > .seg { max-width: 100%; } }
 
@@ -989,6 +990,9 @@ body.app[data-page='settings'].pg-ready.pg-same #view #st-body, body.app[data-pa
 @media (hover: none) { #docs .qa { display: none; } }
 #docs .qa button { width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--ink); background: color-mix(in srgb, var(--ink) 13%, var(--card)); box-shadow: 0 0 0 1px var(--ln2) inset; transition: background .2s; }
 #docs .qa button:hover { background: color-mix(in srgb, var(--ink) 22%, var(--card)); } #docs .qa button:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+/* the card clips whatever sticks out of it, so these hints open below the button, from its right edge, instead of above it where they were cut off */
+#docs .qa [data-tip]::after { bottom: auto; top: calc(100% + 6px); left: auto; right: 0; transform: translateY(-3px); }
+#docs .qa [data-tip]:hover::after, #docs .qa [data-tip]:focus-visible::after { transform: none; }
 #docs .dc-top { margin: 0; min-height: 0; gap: 8px; font-size: 12px; font-weight: 600; color: var(--mt); } #docs .dc-cat { gap: 8px; } #docs .dc-cat .dot { width: 8px; height: 8px; }
 #docs .dc-new { height: 20px; padding: 0 9px; margin-left: 2px; background: var(--btn-main); color: #000; font-size: 11px; } [data-theme='light'] #docs .dc-new { color: #fff; }
 #docs .dc-title { margin-top: 12px; max-width: 100%; font: 600 18px/1.25 var(--font-display); letter-spacing: -.025em; }
@@ -1092,6 +1096,21 @@ button.up-box { cursor: pointer; } button.up-box:hover, button.up-box:focus-visi
 .up-badge { font-style: normal; font-size: 9.5px; font-weight: 700; letter-spacing: .05em; color: var(--ink); background: color-mix(in srgb, var(--ink) 13%, transparent); border-radius: 5px; padding: 0 6px; line-height: 16px; }
 .up-badge[hidden] { display: none; }
 .up-rt { margin-left: auto; font-size: 12.5px; color: var(--mt); text-align: right; } .up-rt.warn { color: var(--warm); } .up-rt[hidden] { display: none; }
+/* The note's tooltip opens from the right edge and wraps, so it can never push the form panel sideways. */
+.up-rt[data-tip]::after { left: auto; right: 0; transform: translateY(4px); width: max-content; max-width: min(300px, 70vw); white-space: normal; text-align: left; line-height: 1.4; }
+.up-rt[data-tip]:hover::after, .up-rt[data-tip]:focus-visible::after { transform: none; }
+/* belongs to, the "already in your Vault" choice, and what the document will link to */
+.up-sel .up-who span { flex: none; overflow: visible; }
+.up-own-name { margin-top: 8px; } .up-own-name[hidden] { display: none; }
+.up-f.warn .up-rt { color: var(--warm); }
+.up-dup { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255, 176, 46, .38); background: rgba(255, 176, 46, .05); animation: upFade .25s var(--ease-ss) both; }
+.up-dup[hidden] { display: none; } .up-dup.sample { border-color: var(--ln2); background: transparent; } .up-dup.invalid { box-shadow: 0 0 0 1.5px var(--signal) inset; }
+.up-dup-t { margin: 0; font-size: 13.5px; font-weight: 650; color: var(--ink); } .up-dup-s, .up-dup-x { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--mt); } .up-dup-x.warn { color: var(--warm); }
+.up-seg { display: flex; flex-wrap: wrap; gap: 8px; }
+.up-seg button { height: 34px; padding: 0 14px; border: 0; border-radius: 99px; font: inherit; font-size: 13px; font-weight: 600; background: transparent; color: var(--ink); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 30%, transparent) inset; cursor: pointer; transition: background .2s var(--ease-ss); }
+.up-seg button:hover { background: color-mix(in srgb, var(--ink) 14%, transparent); }
+.up-seg button[aria-checked="true"] { background: var(--ink); color: var(--canvas); box-shadow: none; }
+.up-link { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--mt); animation: upRise .55s var(--ease-ss) both; animation-delay: calc(.5s + var(--i, 0) * .14s); } .up-link b { color: var(--ink); font-weight: 650; } .up-link small { display: block; font-size: 12px; color: var(--dm); margin-top: 2px; }
 .up-f.warn .input { box-shadow: 0 0 0 1.5px rgba(255, 176, 46, .55) inset, 0 0 0 3px rgba(255, 176, 46, .09); border-color: transparent; }
 .up-f.invalid .input { box-shadow: 0 0 0 1.5px var(--signal) inset; }
 .up-nom { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 10px 0 14px; border-radius: 12px; border: 1px solid var(--ln2); }
@@ -1644,3 +1663,8 @@ body[data-page='links'] .page-head p { max-width: 760px; } .lk-n { color: var(--
   .mx-who { padding-block: 14px; margin-block: -14px; }
   .d-more { padding-block: 11px; margin-top: -1px; margin-bottom: -11px; }
 }
+
+/* "That looks like your contact …": a typed name that matches somebody NEXUS already knows */
+.up-own-sp { margin: 6px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--mt); } .up-own-sp[hidden] { display: none; }
+.up-own-sp .link-btn { background: none; border: 0; padding: 0; font: inherit; font-weight: 650; color: var(--ink); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; } .up-own-sp .link-btn:hover { color: var(--brand, var(--ink)); }
+.up-sel .up-who b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

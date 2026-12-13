@@ -68,7 +68,8 @@ async function run(base, groq) {
   ok(labels(a.direct).includes('Passport') && !labels(a.direct).includes('Old passport'), 'a passport finds the Passport, not the Old passport', labels(a.direct));
   ok(labels(a.maybe).some((l) => /visa|itinerary|hotel/i.test(l)) && !labels(a.direct).some((l) => /visa|itinerary|hotel/i.test(l)), 'travel papers tied to it are offered as "may also apply", not assumed lost', { d: labels(a.direct), m: labels(a.maybe) });
   r = await analyse('My wallet was stolen'); a = r.data;
-  ok(['Driving licence', 'PAN card', 'Credit card'].every((l) => labels(a.direct).includes(l)), 'a stolen wallet finds the licence, the PAN card and the cards in it', labels(a.direct));
+  /* changed in the final pass: what a wallet usually holds is a suggestion to review (possibly affected), never ticked for the person as definitely lost */
+  ok(['Driving licence', 'PAN card', 'Credit card'].every((l) => labels(a.maybe).includes(l)) && !['Driving licence', 'PAN card', 'Credit card'].some((l) => labels(a.direct).includes(l)), 'a stolen wallet offers the licence, the PAN card and the cards as possibly affected, and assumes none of them lost', { d: labels(a.direct), m: labels(a.maybe) });
   r = await analyse('My email account was hacked'); a = r.data;
   ok(labels(a.direct).includes('Email account') && !a.ambiguous.length, 'a hacked email finds the email account', a.direct);
   r = await analyse('Someone hacked one of my accounts'); a = r.data;

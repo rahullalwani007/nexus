@@ -1277,7 +1277,7 @@ async function run(base, dataDir, filesDir) {
   const NX_DEMO_CODES = E.DEMO_RECOVERY, demo = new Client(base); r = await demo.post('/api/auth/demo', { role: 'owner' });
   ok(r.status === 200 && r.data.user.demo && r.data.next === 'app/dashboard.html', 'demo owner signs in');
   r = await demo.get('/api/bootstrap'); const sm = E.sample('x'), want = E.score(E.graph(sm, E.SAMPLE_CONTACTS), E.SAMPLE_CONTACTS, sm.have).score;
-  ok(r.data.ws.nodes.length === 82 && r.data.ws.nodes.filter((n) => n.type === 'document').length === 50 && r.data.score.score === want && want === 90, 'demo workspace has 50 sample records and scores ' + want, { n: r.data.ws.nodes.length, s: r.data.score.score });
+  ok(r.data.ws.nodes.length === 58 && r.data.ws.nodes.filter((n) => n.type === 'document').length === 26 && r.data.score.score === want && want === 90, 'demo workspace has 26 sample records and scores ' + want, { n: r.data.ws.nodes.length, s: r.data.score.score });
   /* the demo owner as the film shows her: two-step and Google on, a card with details, a check-in rhythm, three places, her own rules */
   { const bd = r.data, u = bd.user;
     ok(u.twofa === true && u.google === true && u.recoveryLeft === 8 && NX_DEMO_CODES.length === 8, 'the demo owner uses Google and two-step codes, with 8 recovery codes', { twofa: u.twofa, google: u.google, left: u.recoveryLeft });

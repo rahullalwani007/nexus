@@ -201,7 +201,10 @@
       function catRow(k) { var c = D.CATS[k] || D.CATS.other; return c; }
       function review(r) {
         st.phase = 'review'; st.r = r; setStep(2);
-        var f = st.f = { label: r.label, cat: r.cat, number: r.number || '', expires: r.expires, nominee: null, moved: false };
+        var f = st.f = { label: r.label, cat: r.cat, number: r.number || '', expires: r.expires, nominee: null, moved: false, mode: null, sameKey: '', titleAuto: true };
+        var g0 = r.holder || { type: 'me' };
+        f.holder = g0.type === 'contact' ? { type: 'contact', id: g0.id, name: g0.name } : g0.type === 'other' ? { type: 'other', name: g0.name || '' } : g0.type === 'unknown' ? { type: 'unknown' } : { type: 'me' };
+        f.label = autoTitle();
         var tag = readTag(r), unsure = r.dates.length > 1, hasBoxes = r.boxes && r.boxes.length;
         var pageUrl = '/api/docs/pending/' + encodeURIComponent(r.id) + '/page/1', k = r.preview && r.preview.kind;
         var left = k === 'pages' || k === 'image'
@@ -220,15 +223,18 @@
           '<p class="up-how' + (r.read === 'none' ? ' warn' : '') + '" style="--i:0"><b>How it was read:</b> ' + NX.esc(r.readLabel || (r.read === 'none' ? 'Manual review required' : 'Read')) + (r.readNote ? '<small>' + NX.esc(r.readNote) + '</small>' : (r.read === 'none' ? '<small>No text could be read, so please check every field below.</small>' : '')) + '</p>' +
           '<div class="up-f" style="--i:1"><div class="up-lr"><label for="up-title">Title</label>' + (r.classifier === 'AI' ? '<span class="up-badge">AI</span>' : '') + '</div><input class="input" id="up-title" maxlength="80" autocomplete="off"></div>' +
           '<div class="up-f" style="--i:2"><div class="up-lr"><label id="up-cat-l">Category</label><span class="up-badge" id="up-cb">' + tag + '</span><span class="up-rt" id="up-conf"></span></div><button type="button" class="input up-sel" id="up-cat" aria-haspopup="menu" aria-labelledby="up-cat-l up-cat"><i class="dot"></i><span></span>' + I('chevron-down', 15) + '</button></div>' +
-          '<div class="up-f" id="up-num-f" style="--i:3"><div class="up-lr"><label for="up-num">Reference / Policy number</label><span class="up-badge" hidden>' + tag + '</span><span class="up-rt warn" hidden></span></div><input class="input" id="up-num" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Not found"></div>' +
-          '<div class="up-f" id="up-exp-f" style="--i:4"><div class="up-lr"><label id="up-exp-l">Valid until</label><span class="up-badge" hidden>' + tag + '</span><span class="up-rt warn" id="up-exp-h" hidden></span></div><button type="button" class="input up-sel" id="up-exp" aria-labelledby="up-exp-l up-exp"><span></span>' + I('calendar', 15) + '</button></div>' +
-          (r.canNominee ? '<div class="up-f" id="up-nom-f" style="--i:5"><div class="up-lr"><label id="up-nom-l">Nominee</label><span class="up-rt warn" id="up-nom-h">Not found in the document</span></div><span class="up-nom" id="up-nom"></span></div>' : '') +
+          '<div class="up-f" id="up-own-f" style="--i:3"><div class="up-lr"><label id="up-own-l">Belongs to</label><span class="up-rt" id="up-own-h"></span></div><button type="button" class="input up-sel" id="up-own" aria-haspopup="menu" aria-labelledby="up-own-l up-own"><span class="up-who"></span>' + I('chevron-down', 15) + '</button><input class="input up-own-name" id="up-own-name" maxlength="60" autocomplete="off" placeholder="Their name" aria-label="Name of the person this belongs to" hidden></div>' +
+          '<div class="up-dup" id="up-dup" role="group" aria-labelledby="up-dup-t" hidden></div>' +
+          '<p class="up-link" id="up-link" aria-live="polite" style="--i:4"></p>' +
+          '<div class="up-f" id="up-num-f" style="--i:5"><div class="up-lr"><label for="up-num">Reference / Policy number</label><span class="up-badge" hidden>' + tag + '</span><span class="up-rt warn" hidden></span></div><input class="input" id="up-num" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Not found"></div>' +
+          '<div class="up-f" id="up-exp-f" style="--i:6"><div class="up-lr"><label id="up-exp-l">Valid until</label><span class="up-badge" hidden>' + tag + '</span><span class="up-rt warn" id="up-exp-h" hidden></span></div><button type="button" class="input up-sel" id="up-exp" aria-labelledby="up-exp-l up-exp"><span></span>' + I('calendar', 15) + '</button></div>' +
+          (r.canNominee ? '<div class="up-f" id="up-nom-f" style="--i:7"><div class="up-lr"><label id="up-nom-l">Nominee</label><span class="up-rt warn" id="up-nom-h">Not found in the document</span></div><span class="up-nom" id="up-nom"></span></div>' : '') +
           '</div>';
         NX.hydrateIcons(s2);
         var title = $('#up-title'), num = $('#up-num'); title.value = f.label; num.value = f.number;
         if (k === 'text') NX.api.get('/api/docs/pending/' + encodeURIComponent(r.id) + '/preview?text=1', { quiet: true }).then(function (pv) { var p = s2.querySelector('.up-txt'); if (p) p.textContent = (pv.text || '').slice(0, 2400); }, function () {});
-        syncCat(); syncExp(); syncNum(); syncNom();
-        title.addEventListener('input', function () { f.label = title.value; });
+        syncCat(); syncExp(); syncNum(); syncNom(); syncOwn();
+        title.addEventListener('input', function () { f.label = title.value; f.titleAuto = false; });
         num.addEventListener('input', function () { f.number = num.value; syncNum(); });
         $('#up-cat').addEventListener('click', function (e) {
           NX.menu(e.currentTarget, Object.keys(D.CATS).map(function (c) { return { label: D.CATS[c].label, lead: '<i class="dot cat-' + c + '" style="--cr-dot:1"></i>', tick: c === f.cat, onClick: function () { f.cat = c; f.moved = c !== r.cat; syncCat(); } }; }), { align: 'left', label: 'Category' });
@@ -240,16 +246,116 @@
         function syncCat() {
           var c = catRow(f.cat), btn = $('#up-cat'); btn.className = 'input up-sel cat-' + f.cat; btn.querySelector('span').textContent = c.label;
           $('#up-conf').textContent = f.moved ? 'Your choice' : E.howText({ how: r.how, via: r.classifier === 'AI' ? 'AI' : 'rules' }); $('#up-conf').setAttribute('data-tip', r.classifier === 'AI' && r.hidden ? 'The AI saw a short excerpt with these hidden first: ' + r.hidden : ''); $('#up-cb').hidden = f.moved || r.via === 'file name';
-          syncNom();
+          syncNom(); refresh();
         }
-        function syncNum() { var has = !!f.number.trim(), fld = $('#up-num-f'); fld.querySelector('.up-badge').hidden = !(has && f.number === (r.number || '')); var h = fld.querySelector('.up-rt'); h.hidden = has; h.textContent = 'Not found in the document'; fld.classList.toggle('warn', !has); }
+        function syncNum() { var has = !!f.number.trim(), fld = $('#up-num-f'); fld.querySelector('.up-badge').hidden = !(has && f.number === (r.number || '')); var h = fld.querySelector('.up-rt'); h.hidden = has; h.textContent = 'Not found in the document'; fld.classList.toggle('warn', !has); refresh(); }
         function syncExp() {
           var has = !!f.expires, b = $('#up-exp'), fld = $('#up-exp-f'), badge = fld.querySelector('.up-badge'), h = $('#up-exp-h'), pickedFromPage = has && r.dates.some(function (d) { return d.iso === f.expires; });
           b.querySelector('span').textContent = has ? NX.fmtDate(f.expires) : 'No date'; badge.hidden = !pickedFromPage;
           var msg = !has ? (r.dates.length ? r.dates.length + (r.dates.length === 1 ? ' date is' : ' dates are') + ' on the page. Pick one.' : 'No date found') : unsure && pickedFromPage ? r.dates.length + ' dates on the page. Check this one.' : !pickedFromPage ? 'You set this date yourself' : '';
           h.hidden = !msg; h.textContent = msg; fld.classList.toggle('warn', !has || (unsure && pickedFromPage));
-          s2.querySelectorAll('button.up-box').forEach(function (x) { x.classList.toggle('cur', !!f.expires && x.dataset.date === f.expires); });
+          s2.querySelectorAll('button.up-box').forEach(function (x) { x.classList.toggle('cur', !!f.expires && x.dataset.date === f.expires); }); refresh();
         }
+        /* ---- who it belongs to, whether it doubles up a current document, and where it will link: all worked out again whenever any of them changes ---- */
+        function first(n) { return String(n || '').trim().split(/\s+/)[0] || 'them'; }
+        function autoTitle() {
+          var base = r.label || '', who = f.holder.type === 'other' || f.holder.type === 'contact' ? first(f.holder.name) : '';
+          return who && base.toLowerCase().indexOf(who.toLowerCase()) < 0 ? base + ' (' + who + ')' : base;
+        }
+        function slotNow() { if (f.moved) return null; var ru = E.ruleForKind(r.kind); return ru && ru.slot || null; }
+        function numNow() { var n = String(f.number || '').trim(); return n.indexOf('•') >= 0 ? n : E.mask(n); }
+        function holderName() { return f.holder.type === 'me' ? 'You' : f.holder.name || 'Someone else'; }
+        function unknown() { return f.holder.type === 'unknown'; }
+        function syncOwn() {
+          var btn = $('#up-own'), nm = $('#up-own-name'), h = $('#up-own-h'), fld = $('#up-own-f'), sg = r.holder || { type: 'me', docName: '' }, who = btn.querySelector('.up-who');
+          who.innerHTML = f.holder.type === 'me' ? NX.avatar((D.user() || {}).name || 'Me', 24) + '<b>Me</b>' : f.holder.type === 'contact' ? NX.avatar(f.holder.name, 24) + '<b>' + NX.esc(f.holder.name) + '</b>' : f.holder.type === 'unknown' ? NX.avatar('?', 24) + '<b>Choose who this belongs to</b>' : NX.avatar(f.holder.name || '?', 24) + '<b>Someone else</b>';
+          nm.hidden = f.holder.type !== 'other'; if (f.holder.type === 'other' && nm.value !== f.holder.name) nm.value = f.holder.name || '';
+          var notYou = sg.docName && f.holder.type === 'me' && sg.type !== 'me', unsure = sg.docName && sg.sure === false && f.holder.type === sg.type && sg.type !== 'unknown';
+          h.textContent = f.holder.type === 'unknown' ? (sg.partial ? 'Only part of a name could be read (' + sg.partial + '). Choose whose it is.' : 'No name could be read on this card. Choose whose it is.') : sg.docName ? 'Name on the document: ' + sg.docName + (notYou ? '. Not you?' : unsure ? '. Not a full match: check it is the same person.' : '') : sg.assumed && f.holder.type === 'me' ? 'Filed under you unless you change it.' : '';
+          h.classList.toggle('warn', !!notYou || !!unsure || f.holder.type === 'unknown');
+          fld.classList.toggle('warn', !!notYou || !!unsure || f.holder.type === 'unknown'); if (f.holder.type !== 'unknown') fld.classList.remove('invalid');
+          samePerson(); refresh();
+        }
+        /* a typed name that matches somebody NEXUS already knows: offered, never applied on its own */
+        function samePerson() {
+          var box = $('#up-own-sp'); if (!box) { box = document.createElement('p'); box.id = 'up-own-sp'; box.className = 'up-own-sp'; $('#up-own-f').appendChild(box); }
+          box.hidden = true; box.textContent = ''; if (f.holder.type !== 'other') return;
+          var typed = String(f.holder.name || '').trim(); if (typed.length < 3) return;
+          var me = (D.user() || {}).name || '', hit = null;
+          if (E.sameName(typed, me)) hit = { kind: 'me', label: 'you (' + me + ')', set: { type: 'me' } };
+          if (!hit) D.contacts().some(function (c) { if (c.status === 'revoked' || c.status === 'expired' || !E.sameName(typed, c.name)) return false; hit = { kind: 'contact', label: 'your trusted contact ' + c.name, set: { type: 'contact', id: E.contactNodeId(c), name: c.name } }; return true; });
+          if (!hit) { var key = E.holderKey(f.holder), seen = {}; D.nodes.some(function (n) { if (!n.holderName || !/^x:/.test(n.holder || '') || n.holder === key || seen[n.holder]) return false; seen[n.holder] = 1; if (!E.sameName(typed, n.holderName)) return false; hit = { kind: 'other', label: n.holderName + ', who already has a document here', set: { type: 'other', name: n.holderName } }; return true; }); }
+          if (!hit) return;
+          box.hidden = false; box.innerHTML = 'That looks like ' + NX.esc(hit.label) + '. <button type="button" class="link-btn" data-sp>Use this person</button>';
+          box.querySelector('[data-sp]').addEventListener('click', function () { setHolder(hit.set); });
+        }
+        function setHolder(h) {
+          f.holder = h; if (f.titleAuto) { f.label = autoTitle(); $('#up-title').value = f.label; }
+          syncOwn();
+        }
+        function drawDup(box, same) {
+          var n = same.node, kind = r.kind || 'document', real = !same.sample, who = f.holder.type === 'me' ? '' : ' for ' + first(f.holder.name), added = n.added ? NX.fmtDate(n.added) : '';
+          var head = real ? (same.same ? 'This looks like the ' + kind + ' already in your Vault' : 'You already have a ' + kind + who + ' in your Vault') : 'A sample ' + kind + ' is in your Vault';
+          var det = real ? '“' + n.label + '”' + (n.number ? ' · ' + n.number : '') + (added ? ' · added ' + added : '') + '. ' + (same.same ? 'The number matches.' : n.number && numNow() ? 'The number is different. If this belongs to someone else, change “Belongs to”.' : '')
+            : 'It is placeholder data. This file can fill it in and keep its place in Atlas, or you can keep both.';
+          box.className = 'up-dup' + (real ? '' : ' sample');
+          box.innerHTML = '<p class="up-dup-t" id="up-dup-t">' + NX.esc(head) + '</p><p class="up-dup-s">' + NX.esc(det) + '</p>' +
+            '<div class="up-seg" role="radiogroup" aria-label="What to do with the existing ' + NX.esc(kind) + '">' +
+            '<button type="button" role="radio" data-mode="' + (real ? 'replace' : 'fill') + '">' + (real ? 'Replace existing' : 'Fill the sample record') + '</button><button type="button" role="radio" data-mode="keep">Keep both</button></div>' +
+            '<p class="up-dup-x" id="up-dup-x" aria-live="polite"></p>';
+          syncDup();
+        }
+        /* a document that is on a share link keeps its id when it is replaced, so the link would show the new file: it is taken off the link instead, and the person is told first */
+        function shareNote(box, same, mode) {
+          var w = box.querySelector('#up-dup-w'); if (!w) { w = document.createElement('p'); w.id = 'up-dup-w'; w.className = 'up-dup-x warn'; w.setAttribute('aria-live', 'polite'); box.appendChild(w); }
+          w.hidden = true; if (!same || (mode !== 'replace' && mode !== 'fill')) return;
+          var id = same.node.id; st.shares = st.shares || {};
+          function show(list) {
+            if (!list || !list.length || f.mode !== mode || !st.same || st.same.node.id !== id) return;
+            var names = list.slice(0, 3).map(function (l) { return '“' + l.label + '”'; }).join(', ') + (list.length > 3 ? ' and ' + (list.length - 3) + ' more' : '');
+            w.textContent = 'This document is shared on ' + (list.length === 1 ? 'a link' : list.length + ' links') + ' (' + names + '). ' + (mode === 'fill' ? 'Saving a real file takes it off ' : 'Replacing it takes it off ') + (list.length === 1 ? 'that link' : 'those links') + ' so nobody sees the new file by mistake. Their other documents stay. Share it again afterwards if you want to.';
+            w.hidden = false;
+          }
+          if (st.shares[id]) return show(st.shares[id]);
+          NX.api.get('/api/docs/' + encodeURIComponent(id) + '/shares', { quiet: true, timeout: 6000 }).then(function (r) { st.shares[id] = (r && r.links) || []; show(st.shares[id]); }).catch(function () { /* no warning is better than a stuck panel */ });
+        }
+        function syncDup() {
+          var box = $('#up-dup'); if (box.hidden) return; var x = $('#up-dup-x'), same = st.same, kind = r.kind || 'document';
+          box.querySelectorAll('[data-mode]').forEach(function (b) { b.setAttribute('aria-checked', b.dataset.mode === f.mode ? 'true' : 'false'); });
+          var t = { replace: 'Replacing keeps the existing record where it is in Atlas, with its links, nominee and reminders. This file’s title, number and end date take over. The old file is deleted only after this one is saved.',
+            fill: 'This file fills the sample record. Its links in Atlas stay and the Sample tag goes away.',
+            keep: 'Both stay in your Vault. This one is added to Atlas as a separate ' + kind + ' record.' }[f.mode];
+          x.textContent = t || 'Choose one to continue.'; x.classList.toggle('warn', !t); box.classList.remove('invalid');
+          shareNote(box, same, f.mode);
+          var ap = $('[data-approve]'); if (ap && !ap.disabled) ap.textContent = f.mode === 'replace' ? 'Replace and Save to Vault' : 'Approve & Save to Vault';
+        }
+        function refresh() {
+          if (!$('#up-own') || !$('#up-link')) return;
+          var slot = slotNow(), nodes = D.nodes, same = unknown() ? null : E.findSame(nodes, { slot: slot, holder: f.holder, number: numNow() });
+          var key = same ? same.node.id + (same.sample ? ':s' : '') : '';
+          var fresh = key !== f.sameKey; if (fresh) { f.sameKey = key; f.mode = same && same.sample ? 'fill' : null; }
+          st.same = same; var box = $('#up-dup'); box.hidden = !same;
+          if (same) { drawDup(box, same); if (fresh && !same.sample && f.sawFirst) box.scrollIntoView({ block: 'nearest' }); } else { var ap = $('[data-approve]'); if (ap && !ap.disabled) ap.textContent = 'Approve & Save to Vault'; }
+          f.sawFirst = true; drawLink();
+        }
+        /* "Will link to": the same rules the server uses when it files the document, so what is shown is what is made */
+        function drawLink() {
+          if (unknown()) { $('#up-link').innerHTML = '<b>Will link to:</b> choose who this belongs to first'; return; }
+          var same = st.same, plan = E.planLinks(D.nodes, { slot: slotNow(), cat: f.cat, holder: f.holder, expires: f.expires }, same && (f.mode === 'replace' || f.mode === 'fill') ? same.node.id : null);
+          var shown = plan.preview.slice(0, 5), more = plan.preview.length - shown.length;
+          $('#up-link').innerHTML = '<b>Will link to:</b> ' + NX.esc(shown.join(', ') || 'Nothing yet') + (more > 0 ? NX.esc(' and ' + more + ' more') : '') +
+            (f.holder.type === 'me' ? '' : '<small>Kept apart from your own accounts, tax returns, readiness score and sharing settings.</small>');
+        }
+        $('#up-own').addEventListener('click', function (e) {
+          var items = [{ label: 'Me', lead: NX.avatar((D.user() || {}).name || 'Me', 22), tick: f.holder.type === 'me', onClick: function () { setHolder({ type: 'me' }); } }];
+          D.contacts().filter(function (c) { return c.status !== 'revoked' && c.status !== 'expired'; }).forEach(function (c) {
+            var id = E.contactNodeId(c); items.push({ label: c.name, lead: NX.avatar(c.name, 22), tick: f.holder.type === 'contact' && f.holder.id === id, onClick: function () { setHolder({ type: 'contact', id: id, name: c.name }); } });
+          });
+          items.push({ label: 'Someone else…', lead: NX.avatar('+', 22), tick: f.holder.type === 'other', onClick: function () { var keep = f.holder.type === 'other' ? f.holder.name : (r.holder && r.holder.type === 'other' ? r.holder.name : ''); setHolder({ type: 'other', name: keep }); setTimeout(function () { $('#up-own-name').focus(); }, 30); } });
+          NX.menu(e.currentTarget, items, { align: 'left', label: 'Belongs to' });
+        });
+        $('#up-own-name').addEventListener('input', function (e) { f.holder = { type: 'other', name: e.target.value }; e.target.closest('.up-f').classList.remove('invalid'); if (f.titleAuto) { f.label = autoTitle(); $('#up-title').value = f.label; } samePerson(); refresh(); });
+        $('#up-dup').addEventListener('click', function (e) { var b = e.target.closest('[data-mode]'); if (!b) return; f.mode = b.dataset.mode; syncDup(); drawLink(); $('#up-dup').scrollIntoView({ block: 'nearest' }); });
         function syncNom() {
           var box = $('#up-nom'); if (!box) return; var nf = $('#up-nom-f'); var can = E.canHaveNominee({ type: 'document', cat: f.cat }); nf.hidden = !can; if (!can) { f.nominee = null; return; }
           var ct = f.nominee ? D.contacts().filter(function (c) { return E.contactNodeId(c) === f.nominee; })[0] : null;
@@ -271,7 +377,11 @@
       /* ---- 3 · Approve ---- */
       function approve(btn) {
         var f = st.f, r = st.r; if (!f.label.trim()) { var t = $('#up-title'); t.closest('.up-f').classList.add('invalid'); t.focus(); NX.toast('Give the document a name.', { type: 'warn' }); return; }
-        var body = { label: f.label.trim(), cat: f.cat, expires: f.expires || null, number: f.number.trim() };
+        if (f.holder.type === 'unknown') { var ow = $('#up-own'); ow.closest('.up-f').classList.add('invalid'); ow.focus(); NX.toast('Choose who this belongs to.', { type: 'warn' }); return; }
+        if (f.holder.type === 'other' && !String(f.holder.name || '').trim()) { var nm = $('#up-own-name'); nm.closest('.up-f').classList.add('invalid'); nm.focus(); NX.toast('Enter the name of the person this belongs to.', { type: 'warn' }); return; }
+        if (st.same && !st.same.sample && !f.mode) { var dp = $('#up-dup'); dp.classList.add('invalid'); dp.scrollIntoView({ block: 'nearest' }); var rb = dp.querySelector('[data-mode]'); if (rb) rb.focus(); NX.toast('Choose Replace existing or Keep both first.', { type: 'warn' }); return; }
+        var body = { label: f.label.trim(), cat: f.cat, expires: f.expires || null, number: f.number.trim(), holder: f.holder.type === 'other' ? { type: 'other', name: String(f.holder.name).trim() } : f.holder };
+        if (st.same && (f.mode === 'replace' || f.mode === 'keep')) body.mode = f.mode;
         if (f.nominee) body.nominee = f.nominee;
         btn.disabled = true; btn.setAttribute('aria-busy', 'true'); var html = btn.innerHTML; btn.textContent = 'Saving…';
         NX.api.post('/api/docs/pending/' + encodeURIComponent(r.id) + '/approve', body).then(function (snap) {
@@ -279,6 +389,7 @@
           btn.innerHTML = I('check', 16) + 'Approved'; btn.classList.add('ok'); NX.hydrateIcons(btn);
           var ok = $('.up-ok'); s2.classList.add('away'); foot.classList.add('away'); ok.hidden = false;
           if (NX.scoreWhy && snap.doc) NX.scoreWhy(snap.doc.label);
+          if (snap.unshared && snap.unshared.length) NX.toast('Taken off ' + snap.unshared.length + (snap.unshared.length === 1 ? ' share link' : ' share links') + ' so the old link does not show the new file. Share it again if you want to.', { type: 'info' });
           var wait = NX.reducedMotion() ? 0 : 1100;
           setTimeout(function () {
             if (closed) return;

@@ -133,7 +133,7 @@ module.exports = function register() {
   const GOLD = [
     ['Where is my laptop warranty?', 'd_lap_war'], ['When does my passport expire?', 'd_passport'], ['Who is my family doctor?', 'c_doc'], ['What if my phone is lost?', 'a_phone'], ['Which insurance covers my car?', 'd_car_ins'],
     ['What is due soon?', '#due'], ['health insurance policy number', 'd_health'], ['rental agreement', 'd_rent'], ['my PAN card', 'd_pan'], ['driving licence expiry', 'd_dl'], ['bank statement', 'd_bank_stmt'], ['vaccination certificate', 'd_vacc'],
-    ['lab report', 'd_lab'], ['phone warranty', 'd_phone_war'], ['income tax return', 'd_itr'], ['vehicle registration', 'd_car_rc'], ['national id', 'd_aadhaar'], ['degree certificate', 'd_degree'], ['travel insurance', 'd_travel_ins'], ['laptop invoice', 'd_lap_inv']
+    ['lab report', 'd_lab'], ['phone warranty', 'd_phone_war'], ['income tax return', 'd_itr'], ['vehicle registration', 'd_car_rc'], ['national id', 'd_aadhaar'], ['property deed', 'd_deed'], ['travel insurance', 'd_travel_ins'], ['laptop invoice', 'd_lap_inv']
   ];
   const FILES = [['passport_scan.pdf', 'identity'], ['aadhaar-card.jpg', 'identity'], ['PAN_card.png', 'identity'], ['driving_licence.pdf', 'identity'], ['bank-statement-nov.pdf', 'financial'], ['form16_2026.pdf', 'financial'],
     ['health_insurance_policy.pdf', 'insurance'], ['lab-report-oct.pdf', 'medical'], ['prescription_rx.jpg', 'medical'], ['rental_agreement.pdf', 'legal'], ['power-of-attorney.pdf', 'legal'], ['laptop-invoice.pdf', 'purchases'],

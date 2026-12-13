@@ -79,7 +79,7 @@
     clearTimeout(timer); clearPanel(); phase = 'data';
     if (first && mode === 'app' && window.__nxBoot) { early = window.__nxBoot; ctl = window.__nxBootCtl || null; } else ctl = window.AbortController ? new AbortController() : null;
     window.__nxBoot = null;
-    var timedOut = false; timer = setTimeout(function () { if (mine !== ticket) return; timedOut = true; if (ctl) { try { ctl.abort(); } catch (e) { /* ignore */ } } else { ticket++; problem('The server is not answering', 'NEXUS is taking too long to respond. Check that the server is running, then try again.'); } }, DATA_MS);
+    var timedOut = false; timer = setTimeout(function () { if (mine !== ticket) return; timedOut = true; if (ctl) { try { ctl.abort(); } catch (e) { /* ignore */ } } else { ticket++; problem('The server is not answering', 'NEXUS is taking too long to respond. If the server was idle it may be waking up, which can take up to a minute on free hosting. Wait a moment, then try again.'); } }, DATA_MS);
     (early || get(bootPath(), ctl && ctl.signal)).then(function (r) {
       if (mine !== ticket) return; clearTimeout(timer);
       if (mode === 'auth') {
@@ -110,7 +110,7 @@
     setTimeout(function () {
       if (NX.ready && (mode !== 'app' || body.classList.contains('shell-ready'))) return;
       if (document.querySelector('body > [role=alert]')) return watchdog(8000); /* an error panel is already showing */
-      var p = panel('This is taking longer than usual', 'The page has not finished loading. Check that the NEXUS server is still running. You can keep waiting or try again.', [
+      var p = panel('This is taking longer than usual', 'The page has not finished loading. If the server was idle it may still be waking up, which can take up to a minute on free hosting. You can keep waiting or try again.', [
         { label: 'Try again', run: function () { if (phase === 'data') askServer(false); else reload(); } },
         { label: 'Keep waiting', quiet: true, run: function () { clearPanel(); watchdog(20000); } }
       ]);

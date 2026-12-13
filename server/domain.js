@@ -173,10 +173,32 @@ function rememberTz(user, minutes) {
   const p = parse(db.get('SELECT prefs FROM users WHERE id=?', user.id).prefs, {});
   if (p.tzOffset !== minutes) { p.tzOffset = minutes; db.run('UPDATE users SET prefs=? WHERE id=?', JSON.stringify(p), user.id); }
 }
+/* A share link names documents by id, and a replaced (or deleted-then-readded) document keeps its id. So when a document's file is replaced or deleted it is taken off every
+   link that lists it, before anything else can be opened through that link. The link's other documents stay; a link left with nothing to show is turned off.
+   Runs inside the caller's transaction, so a failed replacement revokes nothing. Returns [{ id, label, revoked, removed }] for the audit log and the screen. */
+function unshareDocs(ownerId, ids) {
+  const want = new Set(ids || []), out = [];
+  if (!want.size) return out;
+  db.all("SELECT id, label, doc_ids, with_contacts, revoked FROM links WHERE owner_id=? AND (revoked IS NULL OR revoked=0) AND (kind IS NULL OR kind<>'crisis')", ownerId).forEach((l) => {
+    const list = parse(l.doc_ids, []), left = list.filter((x) => !want.has(x));
+    if (left.length === list.length) return;
+    const empty = left.length === 0 && !l.with_contacts; /* a link that also shows contact numbers still has something to show */
+    db.run(empty ? 'UPDATE links SET doc_ids=?, revoked=? WHERE id=?' : 'UPDATE links SET doc_ids=? WHERE id=?', ...(empty ? [JSON.stringify(left), Date.now(), l.id] : [JSON.stringify(left), l.id]));
+    out.push({ id: l.id, label: l.label, revoked: empty, removed: list.length - left.length });
+  });
+  return out;
+}
+/* links that currently show a document: what the upload screen warns about before a replacement */
+function linksShowing(ownerId, docId) {
+  return db.all("SELECT id, label, doc_ids FROM links WHERE owner_id=? AND (revoked IS NULL OR revoked=0) AND (kind IS NULL OR kind<>'crisis')", ownerId)
+    .filter((l) => parse(l.doc_ids, []).includes(docId)).map((l) => ({ id: l.id, label: l.label, others: parse(l.doc_ids, []).length - 1 }));
+}
 /* names the privacy filter should hide before text leaves the server: the owner and the trusted contacts */
 function aiNames(user) {
   const rows = db.all("SELECT name FROM contacts WHERE owner_id=? AND status<>'revoked'", user.id);
-  return [user.name].concat(rows.map((r) => r.name)).filter((n) => n && String(n).length > 2);
+  /* people a document was filed for ("Someone else" in the upload review) are hidden too, whether or not they are a trusted contact */
+  const ws = getWs(user.id), others = ws ? ws.nodes.filter((n) => n.holderName).map((n) => n.holderName) : [];
+  return [user.name].concat(rows.map((r) => r.name), others).filter((n, i, a) => n && String(n).length > 2 && a.indexOf(n) === i);
 }
 /* the first look from a family or emergency contact is an answer. Count how many had been told by then: nobody after them is called. */
 function ackEmergency(ownerId, ws, name) {
@@ -422,4 +444,4 @@ function bootstrap(user, ai, ownerHint) {
   }
   return out;
 }
-module.exports = { rememberTz, aiOn, aiNames, expireContacts, snapshotScore, pref, subscribe, push, onlineCount, publicUser, getWs, saveWs, ensureWs, effectivePolicy, template, shapeContact, ownerContacts, ctxOf, log, notify, notifications, shapeNotif, shareView, sharesFor, shareLink, ownersFor, logView, declareEmergency, updateEmergency, endEmergency, skipEscalation, escalate, escalateAll, saveDrill, deleteDrill, drillsOf, locOf, locationSettings, recordLocation, clearLocation, locationFor, emergencyCard, basePolicy, removeDocFile, sweepPending, bootstrap, publicConfig, parse };
+module.exports = { rememberTz, aiOn, aiNames, unshareDocs, linksShowing, expireContacts, snapshotScore, pref, subscribe, push, onlineCount, publicUser, getWs, saveWs, ensureWs, effectivePolicy, template, shapeContact, ownerContacts, ctxOf, log, notify, notifications, shapeNotif, shareView, sharesFor, shareLink, ownersFor, logView, declareEmergency, updateEmergency, endEmergency, skipEscalation, escalate, escalateAll, saveDrill, deleteDrill, drillsOf, locOf, locationSettings, recordLocation, clearLocation, locationFor, emergencyCard, basePolicy, removeDocFile, sweepPending, bootstrap, publicConfig, parse };

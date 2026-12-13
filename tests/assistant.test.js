@@ -90,8 +90,8 @@ async function run(base, groq) {
   r = await chat(demo, 'What about during an emergency?', conv);
   ok(r.data.intent === 'access' && /in an emergency/.test(r.data.text) && !/day to day/.test(r.data.text), 'follow-up: what about during an emergency?', r.data.text);
   r = await chat(demo, 'Which policies are active?');
-  ok(r.data.intent === 'policies' && /5 of 7/.test(r.data.text) && /confirmed active/.test(r.data.text) && /nominee Meera Rao/.test(r.data.text) && !/Premium receipts|Policy schedule|Provident/.test(r.data.text), 'active policies: only real policies, with their nominees', r.data.text);
-  ok(/Status unknown/.test(r.data.text) && /Travel insurance[^\n]*no end or renewal date/.test(r.data.text) && /Critical illness cover[^\n]*no end or renewal date/.test(r.data.text), 'policies with no date are listed as unknown, never as active', r.data.text);
+  ok(r.data.intent === 'policies' && /4 of 5/.test(r.data.text) && /confirmed active/.test(r.data.text) && /nominee Meera Rao/.test(r.data.text) && !/Premium receipts|Policy schedule|Provident/.test(r.data.text), 'active policies: only real policies, with their nominees', r.data.text);
+  ok(/Status unknown/.test(r.data.text) && /Travel insurance[^\n]*no end or renewal date/.test(r.data.text), 'policies with no date are listed as unknown, never as active', r.data.text);
   ok(!/Travel insurance|Critical illness/.test(r.data.text.split('Status unknown')[0]), 'unknown policies are not in the active list');
   r = await chat(demo, 'Which policies have no nominee?');
   const nm = E.nominees(E.graph({ nodes, edges: boot.ws.edges }, []));

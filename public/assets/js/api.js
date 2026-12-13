@@ -54,15 +54,15 @@
         settle();
         if (r.ok) { if (method === 'POST' && chan && AUTH_CHANGE.test(path)) { try { chan.postMessage(Date.now()); } catch (e) { /* ignore */ } } return data; }
         if (r.status === 401 && !opt.quiet) expired(path);
-        throw new ApiError(r.status, (data && data.error) || (r.status === 429 ? 'Too many requests. Wait a moment and try again.' : 'Something went wrong. Try again.'), data);
+        throw new ApiError(r.status, (data && data.error) || (r.status === 429 ? 'Too many requests. Wait a moment and try again.' : r.status === 502 || r.status === 503 || r.status === 504 ? 'The NEXUS server is starting up or restarting. Wait a few seconds, then try again.' : 'Something went wrong. Try again.'), data);
       });
     }).catch(function (e) {
       settle();
       if (e instanceof ApiError) throw e;
-      if (timedOut) throw new ApiError(0, read ? 'The NEXUS server is taking too long to answer. Try again.' : 'The NEXUS server did not answer in time. Check before you repeat this, because it may have gone through.', {}, 'timeout');
+      if (timedOut) throw new ApiError(0, read ? 'The NEXUS server is taking too long to answer. If it has been idle it may still be waking up: wait a few seconds, then try again.' : 'The NEXUS server did not answer in time. Check before you repeat this, because it may have gone through.', {}, 'timeout');
       if (ac && ac.signal.aborted) throw new ApiError(0, 'Cancelled.', {}, 'aborted');
       if (typeof navigator !== 'undefined' && navigator.onLine === false) throw new ApiError(0, 'You are offline. Reconnect, then try again.', {}, 'offline');
-      throw new ApiError(0, 'Cannot reach the NEXUS server. Check that it is running and try again.', {}, 'network');
+      throw new ApiError(0, 'Cannot reach the NEXUS server. It may be starting up, or your connection may be down. Wait a moment, then try again.', {}, 'network');
     });
   }
 

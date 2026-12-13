@@ -118,6 +118,8 @@
         var by = ing.classifier === 'AI' ? 'AI model' + (ing.model ? ' (' + NX.esc(ing.model) + ')' : '') : 'built-in rules';
         var cl = step(ul, 'Classified by ' + by, 'doing'); await NX.sleep(NX.reducedMotion() ? 0 : 160);
         setLi(cl, 'Classified by ' + by + ': <b>' + NX.esc(ing.kind) + '</b>' + (ing.how === 'none' ? ' · not recognised, please choose' : '')); bar.style.setProperty('--w', '88%');
+        if (snap.ownerAssumed) step(ul, '<span class="faint">No name could be read on this card, so it was filed under you. Use Upload if it belongs to someone else.</span>', 'done');
+        if (snap.unshared && snap.unshared.length) step(ul, '<span class="faint">Taken off ' + snap.unshared.length + (snap.unshared.length === 1 ? ' share link' : ' share links') + ' so the old link does not show the new file.</span>', 'done');
         if (ing.aiError) step(ul, '<span class="faint">AI did not take part: ' + NX.esc(ing.aiError) + '. The rules filed it.</span>', 'done');
         var ex = snap.doc.expires ? 'Found an expiry date: <b>' + NX.fmtDate(snap.doc.expires) + '</b>' : 'No expiry date found';
         step(ul, ex + (snap.doc.number ? ' · number kept masked' : ''));
@@ -128,7 +130,7 @@
         made.push(snap.doc);
         landing(box, snap, ing);
       } catch (e) {
-        if (e.status === 409 && e.data && e.data.id) { setLi(up, 'Already in your Vault', 'done'); fail('Already in your Vault', 'warn', 'Duplicate'); box.querySelector('.ing-state').innerHTML = 'Already in your Vault · <a href="vault.html?open=' + NX.esc(e.data.id) + '">Open it</a>'; }
+        if (e.status === 409 && e.data && e.data.id) { var said = e.data.code === 'duplicate' ? NX.esc(e.message) : 'Already in your Vault'; setLi(up, said, 'done'); fail('Already in your Vault', 'warn', 'Duplicate'); box.querySelector('.ing-state').innerHTML = said + ' · <a href="vault.html?open=' + NX.esc(e.data.id) + '">Open it</a>'; }
         else { setLi(up, NX.esc(e.message), 'bad'); fail(e.message); }
       }
     }

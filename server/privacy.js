@@ -7,6 +7,7 @@
    Never sent at all (they are not passed to this module by any caller): sealed letters, passwords, sign-in tokens, recovery codes,
    private contact notes and encryption keys. Anything that still looks like a secret is removed here as well. */
 'use strict';
+const E = require('../public/assets/js/engine.js');
 
 /* order matters: the most specific patterns first, so a card number is not read as a phone number */
 const PATTERNS = [
@@ -29,15 +30,19 @@ const DOB = /\b(?:date of birth|d\.?o\.?b\.?|born on|birth date)\b[\s:.-]{0,4}(?
 
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-/* names worth hiding: every name given, plus each part of it that is long enough not to hit ordinary words */
-function nameTerms(names) {
-  const out = [];
+/* names worth hiding: every name given, plus each part of it that is long enough not to hit ordinary words (a name read from the same text may be shorter) */
+function nameTerms(names, minPart) {
+  const out = [], min = minPart || 4;
   (names || []).forEach((n) => {
     const full = String(n || '').trim().replace(/\s+/g, ' '); if (full.length < 3) return;
     out.push({ term: full, group: full });
-    full.split(' ').forEach((p) => { if (p.length >= 4 && !/^(mrs?|miss|smt|shri|dr\.?|late)$/i.test(p)) out.push({ term: p, group: full }); });
+    full.split(' ').forEach((p) => { const w = p.replace(/[^A-Za-z]/g, ''); if (w.length >= min && !/^(mrs?|miss|smt|shri|sri|dr|late|kumari)$/i.test(w)) out.push({ term: w, group: full }); });
   });
   return out.sort((a, b) => b.term.length - a.term.length);
+}
+/* the names a text shows next to labels like "Name" or "Father's Name": found here, by rules, before anything leaves the server. Nothing is asked of a model. */
+function namesIn(text) {
+  try { return E.peopleIn(String(text || '')).map((p) => p.name); } catch (e) { return []; }
 }
 
 function redact(text, opts) {
@@ -56,7 +61,10 @@ function redact(text, opts) {
   s = s.replace(DOB, () => ph('DOB', 'date of birth'));
   s = s.replace(LABELLED, (m, label, value) => label + ' ' + ph('NUMBER', value));
   PATTERNS.slice(3).forEach((p) => { s = s.replace(p[1], (m) => ph(p[0], m)); });
-  nameTerms(opts.names).forEach((n) => {
+  /* the names NEXUS knows (the owner, trusted contacts, people documents belong to) and the names this very text shows next to a label (a holder, a father, a spouse) */
+  const own = String(text == null ? '' : text).slice(0, 20000), fromText = opts.people === false ? [] : namesIn(own);
+  const seenT = {};
+  nameTerms(opts.names).concat(nameTerms(fromText, 3)).sort((a, b) => b.term.length - a.term.length).filter((n) => { const k = n.term.toLowerCase(); if (seenT[k]) return false; seenT[k] = 1; return true; }).forEach((n) => {
     const re = new RegExp('(?<![A-Za-z])' + esc(n.term).replace(/\s+/g, '\\s+') + '(?![A-Za-z])', 'gi');
     s = s.replace(re, (m) => ph('PERSON', n.group));
   });
@@ -98,4 +106,4 @@ function summary(counts) {
   return parts.length ? parts.join(', ') : '';
 }
 
-module.exports = { redact, restore, redactFacts, summary, nameTerms };
+module.exports = { redact, restore, redactFacts, summary, nameTerms, namesIn };

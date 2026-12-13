@@ -76,8 +76,8 @@
       if (res.mode !== 'ai' && ai.reason) h += '<p class="ds-note">' + I('info', 14) + '<span>' + esc(ai.reason) + '</span></p>';
       if (res.mode === 'ai' && ai.meta && ai.meta.dropped) h += '<p class="ds-note">' + I('info', 14) + '<span>The AI named ' + ai.meta.dropped + (ai.meta.dropped === 1 ? ' record' : ' records') + ' that are not in your Vault. ' + (ai.meta.dropped === 1 ? 'It was' : 'They were') + ' left out.</span></p>';
       if (res.none) h += '<p class="ds-empty">Nothing in your Vault matched that. Try naming the thing, for example “phone”, “passport” or “car”, or choose records yourself' + (review ? ' below' : ' in the list under this box') + '.</p>';
-      if (res.direct.length) h += '<div class="ds-lab">Affected <small>ticked for you</small></div><div class="ds-list" data-g="direct">' + res.direct.map(rowOf).join('') + '</div>';
-      if (res.maybe.length) h += '<div class="ds-lab">May also apply <small>tick any that do</small></div><div class="ds-list" data-g="maybe">' + res.maybe.map(rowOf).join('') + '</div>';
+      if (res.direct.length) h += '<div class="ds-lab">Directly affected <small>named by you, ticked for you</small></div><div class="ds-list" data-g="direct">' + res.direct.map(rowOf).join('') + '</div>';
+      if (res.maybe.length) h += '<div class="ds-lab">Possibly affected <small>suggestions, not ticked: tick any that were involved</small></div><div class="ds-list" data-g="maybe">' + res.maybe.map(rowOf).join('') + '</div>';
       res.ambiguous.forEach(function (g, i) { h += '<div class="ds-lab">Which did you mean by “' + esc(g.phrase) + '”? <small>tick all that apply</small></div><div class="ds-list" data-g="amb' + i + '">' + g.options.map(rowOf).join('') + '</div>'; });
       if (res.unmatched.length) h += '<p class="ds-note">' + I('info', 14) + '<span>Not in your Vault: <b>' + res.unmatched.map(esc).join(', ') + '</b>. Add ' + (res.unmatched.length === 1 ? 'it' : 'them') + ' in the Vault or the Atlas if you want ' + (res.unmatched.length === 1 ? 'it' : 'them') + ' traced.</span></p>';
       if (review) h += reviewBlock() + '<div class="ds-live" aria-live="polite"></div><div class="ds-trace" hidden></div>';
@@ -117,8 +117,8 @@
       var h = '<h4>What this reaches</h4><p class="ds-roots"><b>Directly missing:</b> ' + r.roots.map(lab).join(', ') + '</p>';
       if (!r.affected.length) h += '<p class="ds-note">' + I('info', 14) + '<span>Nothing else in your Atlas hangs off these.</span></p>';
       else {
-        h += '<div class="ds-cols"><div><div class="ds-lab">Affected directly <small>' + d1.length + '</small></div><ul class="ds-ul">' + (d1.slice(0, 8).map(li).join('') + more(d1) || '<li class="faint">None</li>') + '</ul></div>' +
-          '<div><div class="ds-lab">One step further <small>' + d2.length + '</small></div><ul class="ds-ul">' + (d2.slice(0, 8).map(li).join('') + more(d2) || '<li class="faint">None</li>') + '</ul></div></div>';
+        h += '<div class="ds-cols"><div><div class="ds-lab">Depends on what was lost <small>' + d1.length + '</small></div><ul class="ds-ul">' + (d1.slice(0, 8).map(li).join('') + more(d1) || '<li class="faint">None</li>') + '</ul></div>' +
+          '<div><div class="ds-lab">Indirectly dependent <small>' + d2.length + '</small></div><ul class="ds-ul">' + (d2.slice(0, 8).map(li).join('') + more(d2) || '<li class="faint">None</li>') + '</ul></div></div>';
       }
       if (r.risks.length) h += '<div class="ds-lab">Watch for</div><ul class="ds-ul ds-risks">' + r.risks.slice(0, 5).map(function (k) { return '<li' + (k.sev === 'high' ? ' class="hi"' : '') + '>' + esc(k.text) + '</li>'; }).join('') + '</ul>';
       var no = 0, steps = '';

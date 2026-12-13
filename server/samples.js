@@ -292,17 +292,13 @@ function generic(ctx) {
 }
 
 const KINDS = {
-  d_passport: [passport, 2], d_aadhaar: [nationalId, 2], d_pan: [panCard, 1], d_dl: [drivingLicence, 2], d_car_rc: [vehicleRc, 2], d_degree: [degree, 2],
+  d_passport: [passport, 2], d_aadhaar: [nationalId, 2], d_pan: [panCard, 1], d_dl: [drivingLicence, 2], d_car_rc: [vehicleRc, 2],
   d_bank_stmt: [bankStatement, 3], d_itr: [incomeTax, 4], d_health: [healthPolicy, 6], d_car_ins: [carPolicy, 5], d_travel_ins: [travelPolicy, 4], d_vacc: [vaccination, 1], d_lab: [labReport, 3],
   d_rent: [agreement, 6], d_lap_inv: [(c) => invoice(c, { item: 'Ultrabook 14" 16 GB / 512 GB', price: 78990, warranty: 4990 }), 1], d_phone_inv: [(c) => invoice(c, { item: 'Smartphone 256 GB', price: 54990, warranty: 2990 }), 1],
   d_lap_war: [(c) => warranty(c, { item: 'Ultrabook 14" 16 GB / 512 GB' }), 2], d_phone_war: [(c) => warranty(c, { item: 'Smartphone 256 GB' }), 2], d_ticket: [itinerary, 3],
   /* the rest of the demo vault: the ones with their own look; anything not listed here is drawn by generic() from its own data */
-  d_sav_stmt: [bankStatement, 3], d_sched: [healthPolicy, 4], d_old_pp: [passport, 2],
   d_term: [(c) => policy(c, { color: '#1d4ed8', title: 'Term life policy', plan: 'Term Protect to age 60', sum: 'INR 1,00,00,000', premium: 'INR 14,200', benefits: [['Death benefit', 'Sum assured, paid to the nominee'], ['Accidental death rider', 'Additional INR 25,00,000'], ['Terminal illness', 'Advance of 50% of the sum assured'], ['Waiver of premium', 'On disability']] }), 5],
   d_home_ins: [(c) => policy(c, { color: '#a16207', title: 'Home insurance', plan: 'Home Contents Cover', sum: 'INR 12,00,000 (contents)', premium: 'INR 3,650', benefits: [['Fire and allied perils', 'Up to sum insured'], ['Theft and burglary', 'Up to INR 6,00,000'], ['Electronic equipment', 'Up to INR 2,00,000'], ['Alternate accommodation', 'INR 1,20,000']] }), 4],
-  d_pa: [(c) => policy(c, { color: '#be123c', title: 'Personal accident cover', plan: 'Individual Accident Plan', sum: 'INR 25,00,000', premium: 'INR 2,300', benefits: [['Accidental death', 'Sum insured'], ['Permanent total disability', 'Sum insured'], ['Temporary total disability', 'INR 5,000 a week'], ['Hospital cash', 'INR 1,500 a day']] }), 2],
-  d_fridge_inv: [(c) => invoice(c, { item: 'Refrigerator, double door 260 L', price: 28990, warranty: 1990 }), 1],
-  d_fridge_war: [(c) => warranty(c, { item: 'Refrigerator, double door 260 L' }), 2], d_ac_war: [(c) => warranty(c, { item: 'Split air conditioner 1.5 ton' }), 2]
 };
 
 /* the second demo owner's records are drawn like the first one's */

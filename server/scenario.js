@@ -29,18 +29,21 @@ const show = (n, x) => Object.assign({ id: n.id, label: n.label, type: n.type, k
 
 /* A rule fires when its words appear in the description. Each pick says which records it points at (by type and a pattern on the record's name),
    whether they are part of what was lost for sure ("direct") or only might be ("maybe"), and why. noun: what to tell the person if nothing in the Vault fits. */
+/* the vehicle itself came to harm ("my car was stolen", "crashed the car"), not merely that it was where something else happened ("my laptop was stolen from the car") */
+const VEH = 'car|vehicle|bike|scooter|motorcycle|motorbike|hatchback|sedan|suv|truck', HARM = 'stolen|stole|theft|crash(?:ed)?|accident|collision|total(?:l?ed)?|burn(?:t|ed)|damaged|wrecked|flooded|on fire';
+const VEH_HIT = new RegExp('\\b(?:' + VEH + ')\\b[^.,;]{0,14}\\b(?:' + HARM + ')\\b|\\b(?:' + HARM + ')\\s+(?:my |the |our )?(?:' + VEH + ')\\b|\\b(?:crash|accident|collision)\\s+(?:in|with|of)\\s+(?:my |the |our )?(?:' + VEH + ')\\b');
 const RULES = [
   { re: /\b(phone|mobile|smartphone|handset|iphone|android|sim card)\b/, noun: 'phone', picks: [{ type: 'asset', re: /phone|mobile|smartphone|handset/, tier: 'direct', why: 'The phone you mentioned' }] },
   { re: /\b(laptop|notebook|macbook|thinkpad|computer|desktop pc|pc)\b/, noun: 'laptop', picks: [{ type: 'asset', re: /laptop|notebook|macbook|computer|\bpc\b/, tier: 'direct', why: 'The laptop you mentioned' }] },
   { re: /\b(car|vehicle|bike|scooter|motorcycle|motorbike|hatchback|sedan|suv|truck)\b/, noun: 'vehicle', picks: [
-    { type: 'asset', re: /\bcar\b|vehicle|bike|scooter|motor|hatchback|sedan|suv|truck/, tier: 'direct', why: 'The vehicle you mentioned' },
-    { type: 'document', re: /vehicle|registration|motor|car insurance|driving licen/, tier: 'maybe', up: /stolen|stole|theft|crash|accident|collision|total(l?ed)?|burn(t|ed)?|fire|flood|damag/, why: 'Needed for a vehicle claim, police report or replacement' }] },
+    { type: 'asset', re: /\bcar\b|vehicle|bike|scooter|motor|hatchback|sedan|suv|truck/, tier: 'maybe', up: VEH_HIT, why: 'The vehicle you mentioned' },
+    { type: 'document', re: /vehicle|registration|motor|car insurance|driving licen/, tier: 'maybe', up: VEH_HIT, why: 'Needed for a vehicle claim, police report or replacement' }] },
   { re: /\b(crash|collision|accident|highway|road accident|hit and run|rear[- ]ended)\b/, picks: [
     { type: 'document', re: /vehicle|registration|motor|driving licen/, tier: 'maybe', why: 'Needed if a vehicle was involved' },
     { type: 'document', re: /personal accident|health insurance|mediclaim|critical illness/, tier: 'direct', why: 'Cover that may pay for injury or treatment' }] },
   { re: /\b(wallet|purse|pickpocket(ed)?|mugged|robbed|robbery|snatch(ed|ing)?|stolen bag)\b/, picks: [
-    { type: 'document', re: /driving licen|\bpan\b|national id|aadhaar|voter/, tier: 'direct', why: 'Usually carried in a wallet' },
-    { type: 'account', re: /card|saving|bank|upi/, tier: 'direct', why: 'Cards and payments carried with you' }] },
+    { type: 'document', re: /driving licen|\bpan\b|national id|aadhaar|voter/, tier: 'maybe', why: 'Often carried in a wallet. Tick it if it was inside' },
+    { type: 'account', re: /card|saving|bank|upi/, tier: 'maybe', why: 'Cards and payments carried with you. Tick it if it was inside' }] },
   { re: /\b(bag|handbag|backpack|luggage|baggage|suitcase)\b/, picks: [{ type: 'document', re: /^passport\b|driving licen|national id|aadhaar/, tier: 'maybe', why: 'Often carried in a bag' }] },
   { re: /\bpassport\b/, picks: [{ type: 'document', re: /visa|itinerary|ticket|booking/, tier: 'maybe', why: 'Tied to your passport' }] },
   { re: /\b(fire|burnt|burned|flood(ed|ing)?|earthquake|storm|cyclone|water leak|collapse[d]?)\b/, noun: 'home', picks: [
@@ -56,7 +59,9 @@ const RULES = [
     { type: 'document', cat: 'medical', tier: 'direct', why: 'Your medical records' },
     { type: 'document', re: /health insurance|mediclaim|policy schedule, health|critical illness|personal accident/, tier: 'direct', why: 'Cover that may pay for treatment' }] },
   { re: /\b(hacked|hack|phish(ing|ed)?|scam(med)?|fraud(ulent)?|unauthori[sz]ed|breach(ed)?|compromised|leaked|identity theft)\b/, accounts: true, picks: [] },
-  { re: /\b(bank|debit card|credit card|upi|net ?banking|atm|cheque|payment app)\b/, picks: [{ type: 'account', re: /bank|saving|card|upi/, tier: 'direct', why: 'The bank or card access you mentioned' }] },
+  { re: /\b(bank|debit card|net ?banking|atm|cheque)\b/, picks: [{ type: 'account', re: /bank|saving/, tier: 'direct', why: 'The bank access you mentioned' }] },
+  { re: /\bcredit card\b/, picks: [{ type: 'account', re: /credit card/, tier: 'direct', why: 'The credit card you mentioned' }] },
+  { re: /\b(upi|payment app|google pay|phonepe|paytm)\b/, picks: [{ type: 'account', re: /upi/, tier: 'direct', why: 'The payment app you mentioned' }] },
   { re: /\b(email|e-mail|gmail|inbox)\b/, picks: [{ type: 'account', re: /email|mail/, tier: 'direct', why: 'The email account you mentioned' }] },
   { re: /\b(cloud|icloud|google drive|onedrive|photos backup|backup)\b/, picks: [{ type: 'account', re: /cloud|backup/, tier: 'direct', why: 'The cloud backup you mentioned' }] },
   { re: /\b(trip|travel(l?ing)?|flight|airport|abroad|visa|hotel|boarding|delayed flight|cancelled flight)\b/, picks: [
@@ -70,6 +75,13 @@ const RULES = [
     { type: 'document', re: /\bwill\b|deed|term life|affidavit|nominee/, tier: 'direct', why: 'Needed after a death in the family' },
     { type: 'document', cat: 'insurance', tier: 'maybe', why: 'Policies may have a nominee to inform' }] }
 ];
+const ALIAS = [
+  { re: /\b(aadhaar|aadhar|uidai|national id)\b/, type: 'document', hay: /national id|aadhaar/, why: 'You named it' },
+  { re: /\bpan\b(?! number)/, type: 'document', hay: /\bpan\b/, why: 'You named it' },
+  { re: /\b(driving licen[cs]e|driver'?s licen[cs]e|\bdl\b)/, type: 'document', hay: /driving licen/, why: 'You named it' },
+  { re: /\b(debit card|atm card)\b/, type: 'account', hay: /bank|saving/, why: 'The debit card you named is tied to this account' },
+  { re: /\bsim( card)?\b/, type: 'asset', hay: /phone|mobile|smartphone/, why: 'The SIM you named sits in this phone' }
+];
 /* things people lose that a Vault may not hold: said once if they are mentioned and nothing matches */
 const THINGS = [[/\b(tablet|ipad)\b/, 'tablet', /tablet|ipad/], [/\bcamera\b/, 'camera', /camera/], [/\b(smart)?watch\b/, 'watch', /watch/], [/\b(bicycle|cycle)\b/, 'bicycle', /bicycle|cycle/],
   [/\b(jewel+ery|gold|necklace)\b/, 'jewellery', /jewel|gold|necklace/], [/\bcash\b/, 'cash', /cash/], [/\bkeys?\b/, 'keys', /\bkeys?\b/]];
@@ -77,7 +89,8 @@ const THINGS = [[/\b(tablet|ipad)\b/, 'tablet', /tablet|ipad/], [/\bcamera\b/, '
 /* ---------- step 1: the local matcher ---------- */
 function local(ctx, text) {
   const lq = ' ' + String(text).toLowerCase().replace(/[‘’]/g, "'").replace(/\s+/g, ' ') + ' ';
-  const nodes = ctx.g.nodes.filter((n) => OK_TYPES.includes(n.type) && n.id !== 'me');
+  /* documents kept for somebody else are not the owner's to lose in their own scenario */
+  const nodes = ctx.g.nodes.filter((n) => OK_TYPES.includes(n.type) && n.id !== 'me' && !(n.type === 'document' && n.holder));
   const picked = new Map(), groups = [], unmatched = [];
   const rank = { direct: 2, maybe: 1 };
   const add = (n, tier, why, basis) => {
@@ -97,9 +110,16 @@ function local(ctx, text) {
   byTok.forEach((hs, t) => {
     hs.sort((a, b) => b.dist.length - a.dist.length || b.gen.length - a.gen.length || b.ratio - a.ratio);
     const top = hs[0], win = hs.filter((h) => h.dist.length === top.dist.length && h.gen.length === top.gen.length && Math.abs(h.ratio - top.ratio) < 1e-9);
-    if (win.length === 1) add(top.n, 'direct', 'You named it', 'named');
+    if (win.length === 1) {
+      /* named only as a place ("stolen from the car", "left in the flat") is a record that may be involved, not one that was lost */
+      const word = t.replace(/[^a-z0-9]/g, ''), all = (lq.match(new RegExp('\\b' + word + '\\b', 'g')) || []).length, place = (lq.match(new RegExp('\\b(?:from|in|inside|at|near|outside|on|behind)\\s+(?:my |the |our |a )?' + word + '\\b', 'g')) || []).length;
+      if (all > 0 && all === place) add(top.n, 'maybe', 'You mentioned it as a place. Tick it if it was affected too', 'implied'); else add(top.n, 'direct', 'You named it', 'named');
+    }
     else groups.push({ phrase: t, nodes: win.map((h) => h.n) });
   });
+
+  /* a2. the usual names for a record ("Aadhaar" is the National ID, "DL" the driving licence, "debit card" the bank account behind it): saying it is naming it */
+  ALIAS.forEach((a) => { if (a.re.test(lq)) nodes.forEach((n) => { if (n.type === a.type && a.hay.test(hay(n))) add(n, 'direct', a.why, 'named'); }); });
 
   /* b. what this kind of event usually involves */
   RULES.forEach((r) => {
@@ -156,7 +176,7 @@ async function aiPick(ctx, user, text, localRes, o) {
   const sys = 'You help a person work out which of THEIR OWN records a bad event affects, for an emergency-preparedness app. Reply with JSON only. ' +
     'Choose record ids ONLY from RECORDS; never invent an id. Fields: ' +
     '"title": a neutral title of at most 60 characters; ' +
-    '"direct": records the event lost, damaged, stole, exposed or made unusable, named or clearly implied, as [{"id","why"}] (why: at most 90 characters, plain words); ' +
+    '"direct": ONLY records the description says were lost, damaged, stolen, exposed or made unusable, or that it names (for example "my Aadhaar"), as [{"id","why"}] (why: at most 90 characters, plain words). Do not put a record in direct just because people usually carry it (a licence or card "usually in a wallet" is only maybe); ' +
     '"maybe": records that might be affected depending on details, same shape; ' +
     '"ambiguous": when the description names something that fits several records and you cannot tell which, [{"phrase", "options": [ids]}]; ' +
     '"unmatched": short names of things the description says were lost or affected that have no matching record. ' +
@@ -194,8 +214,11 @@ async function analyse(user, rawText, o) {
       usedAi = true; meta = { model: a.model, ms: a.ms, hidden: a.hidden, hiddenKinds: a.hiddenKinds, dropped: a.dropped };
       /* the model decides what is implied; the records the description actually names stay either way */
       direct.forEach((v, id) => { if (v.basis !== 'named') direct.delete(id); }); maybe.clear();
-      a.direct.forEach((x) => { const have = direct.get(x.n.id); direct.set(x.n.id, { n: x.n, why: have && have.basis === 'named' ? have.why : x.why || 'Fits what you described', basis: have ? have.basis : 'ai' }); });
+      /* the model may call something direct; a record that is only "usually carried" (the local rules say maybe) and that the person did not name stays a suggestion */
+      const usual = (id) => { const v = loc.picked.get(id); return v && v.tier === 'maybe' && v.basis === 'implied'; };
+      a.direct.forEach((x) => { const have = direct.get(x.n.id); if (!have && usual(x.n.id)) { maybe.set(x.n.id, { n: x.n, why: x.why || loc.picked.get(x.n.id).why, basis: 'implied' }); return; } direct.set(x.n.id, { n: x.n, why: have && have.basis === 'named' ? have.why : x.why || 'Fits what you described', basis: have ? have.basis : 'ai' }); });
       a.maybe.forEach((x) => { if (!direct.has(x.n.id)) maybe.set(x.n.id, { n: x.n, why: x.why || 'May be affected', basis: 'ai' }); });
+      loc.picked.forEach((v, id) => { if (v.tier === 'maybe' && !direct.has(id) && !maybe.has(id)) maybe.set(id, { n: v.n, why: v.why, basis: v.basis }); }); /* what such an event usually involves stays on offer */
       groups = a.groups.concat(groups).filter((g) => !g.options.some((n) => direct.has(n.id)));
       unmatched = uniq(a.unmatched.concat(unmatched)); title = a.title;
     } catch (e) {
