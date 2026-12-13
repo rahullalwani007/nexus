@@ -45,8 +45,19 @@
           }, function (e) { slot.style.opacity = ''; slot.style.pointerEvents = ''; say(err, 'err', NX.esc(e.message)); });
         }
       });
-      var w = Math.max(220, Math.min(400, slot.parentElement.clientWidth || 380));
-      google.accounts.id.renderButton(slot, { type: 'standard', theme: 'outline', size: 'large', text: mode === 'signup' ? 'signup_with' : 'continue_with', shape: 'pill', logo_alignment: 'left', width: w });
+      /* Google starts the sign-in only from its own button, and that button cannot be restyled. So the button people see is drawn here (the same pill, colour and type as "Sign in"),
+         and Google's real button lies on top of it, invisible and stretched to the same size, so the click still goes to Google. */
+      var G = '<svg class="g-logo" width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.9-6.1C1 16.4 0 20.1 0 24s1 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
+      var box = document.createElement('div'); box.className = 'g-fake';
+      box.innerHTML = G + '<span aria-hidden="true">' + (mode === 'signup' ? 'Sign up with Google' : 'Continue with Google') + '</span><div class="g-hit"></div>';
+      slot.innerHTML = ''; slot.appendChild(box);
+      var hit = box.querySelector('.g-hit');
+      google.accounts.id.renderButton(hit, { type: 'standard', theme: 'outline', size: 'large', text: mode === 'signup' ? 'signup_with' : 'continue_with', shape: 'rectangular', logo_alignment: 'left', width: 400 });
+      var fit = function () {
+        var r = box.getBoundingClientRect(), k = hit.firstElementChild, w = (k && k.offsetWidth) || 400, h = (k && k.offsetHeight) || 44;
+        if (r.width) { hit.style.width = w + 'px'; hit.style.height = h + 'px'; hit.style.transform = 'scale(' + (r.width / w) + ',' + (r.height / h) + ')'; }
+      };
+      fit(); window.addEventListener('resize', fit); setTimeout(fit, 150); setTimeout(fit, 600); setTimeout(fit, 1500);
     };
     document.head.appendChild(s);
   }
