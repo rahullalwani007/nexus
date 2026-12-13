@@ -46,7 +46,7 @@
         }
       });
       var w = Math.max(220, Math.min(400, slot.parentElement.clientWidth || 380));
-      google.accounts.id.renderButton(slot, { type: 'standard', theme: NX.theme.get() === 'dark' ? 'filled_black' : 'outline', size: 'large', text: mode === 'signup' ? 'signup_with' : 'continue_with', shape: 'rectangular', logo_alignment: 'left', width: w });
+      google.accounts.id.renderButton(slot, { type: 'standard', theme: 'outline', size: 'large', text: mode === 'signup' ? 'signup_with' : 'continue_with', shape: 'pill', logo_alignment: 'left', width: w });
     };
     document.head.appendChild(s);
   }
